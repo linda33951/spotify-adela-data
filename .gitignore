@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Spotify authentication — NEVER upload
+auth/
+.playwright/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Operating system
+.DS_Store
+Thumbs.db

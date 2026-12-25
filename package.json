@@ -1,0 +1,29 @@
+{
+  "name": "spotify-adela-data",
+  "version": "1.0.0",
+  "description": "An independent Spotify statistics project dedicated to ADÉLA.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linda33951/spotify-adela-data.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/linda33951/spotify-adela-data/issues"
+  },
+  "homepage": "https://github.com/linda33951/spotify-adela-data#readme",
+  "dependencies": {
+    "playwright": "^1.66.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
