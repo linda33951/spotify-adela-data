@@ -1,0 +1,188 @@
+
+<div class="track-page">
+
+  <header class="track-topbar">
+    <a routerLink="/" class="back-link">
+      <span>←</span>
+      Back to overview
+    </a>
+    <span class="topbar-label">ADÉLA SPOTIFY STATISTICS</span>
+  </header>
+
+  @if (loading) {
+    <div class="message">
+      <div class="loading-spinner"></div>
+      Loading track information...
+    </div>
+  } @else if (error) {
+    <div class="message error">{{ error }}</div>
+  } @else if (track) {
+
+    <main class="track-content">
+
+      <div class="breadcrumb">
+        <a routerLink="/">Overview</a>
+        <span>/</span>
+        <span>Tracks</span>
+        <span>/</span>
+        <strong>{{ track.name }}</strong>
+      </div>
+
+      <section class="track-hero">
+
+        <div class="cover-wrapper">
+          @if (track.artwork) {
+            <img
+              class="album-cover"
+              [src]="track.artwork"
+              [alt]="track.album + ' album artwork'"
+            />
+          } @else {
+            <div class="cover-placeholder">
+              {{ track.name.charAt(0) }}
+            </div>
+          }
+          <div class="cover-glow"></div>
+        </div>
+
+        <div class="track-hero-info">
+
+          <span class="track-type">
+            <span class="status-dot"></span>
+            SPOTIFY TRACK
+          </span>
+
+          <h1>{{ track.name }}</h1>
+
+          <p class="artist-name">{{ track.artist }}</p>
+
+          <div class="album-name">
+            From
+            <a
+              [href]="track.albumUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{{ track.album }}</a>
+          </div>
+
+          <div class="hero-actions">
+            <a
+              class="spotify-button"
+              [href]="track.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>♫</span>
+              Listen on Spotify
+            </a>
+
+            <a
+              class="secondary-button"
+              [href]="track.albumUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View album ↗
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="track-stats">
+
+        <article class="track-stat-card featured">
+          <div class="stat-top">
+            <span class="stat-label">TOTAL SPOTIFY STREAMS</span>
+            <span class="stat-icon">♫</span>
+          </div>
+          <strong>{{ formatCompact(track.playcount) }}</strong>
+          <span class="stat-note">Current collected total</span>
+        </article>
+
+        <article class="track-stat-card">
+          <div class="stat-top">
+            <span class="stat-label">EXACT STREAM COUNT</span>
+            <span class="stat-icon">#</span>
+          </div>
+          <strong>{{ formatNumber(track.playcount) }}</strong>
+          <span class="stat-note">Spotify playcount</span>
+        </article>
+
+        <article class="track-stat-card">
+          <div class="stat-top">
+            <span class="stat-label">ALBUM</span>
+            <span class="stat-icon">▤</span>
+          </div>
+          <strong class="album-stat">{{ track.album }}</strong>
+          <span class="stat-note">Original release</span>
+        </article>
+
+      </section>
+
+      <section class="history-panel">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">TRACK PERFORMANCE</span>
+            <h2>Streaming history</h2>
+            <p>Explore the song's Spotify performance over time.</p>
+          </div>
+          <span class="coming-soon">COMING SOON</span>
+        </div>
+
+        <div class="history-placeholder">
+          <div class="history-decoration">
+            <span>↗</span>
+          </div>
+
+          <h3>Every stream tells a story.</h3>
+
+          <p>
+            Daily streams, historical growth, peak days and chart records
+            will appear here as we build the historical tracking system.
+          </p>
+
+          <div class="history-legend">
+            <span class="legend-dot"></span>
+            Historical streaming data
+          </div>
+        </div>
+
+      </section>
+
+      <section class="metadata-panel">
+
+        <div class="section-heading metadata-heading">
+          <div>
+            <span class="eyebrow">DATA INFORMATION</span>
+            <h2>Track details</h2>
+          </div>
+        </div>
+
+        <div class="metadata-row">
+          <span>Track ID</span>
+          <code>{{ track.id }}</code>
+        </div>
+
+        <div class="metadata-row">
+          <span>Last collected</span>
+          <strong>{{ formatDate(updatedAt) }}</strong>
+        </div>
+
+        <div class="metadata-row">
+          <span>Data source</span>
+          <strong>Spotify playlist collection</strong>
+        </div>
+
+      </section>
+
+      <footer class="track-footer">
+        <strong>ADÉLA SPOTIFY STATISTICS</strong>
+        <span>Independent fan-made project · Not affiliated with Spotify</span>
+      </footer>
+
+    </main>
+  }
+
+</div>

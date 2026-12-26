@@ -1,4 +1,3 @@
-
 import { chromium, type Request } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,11 +16,23 @@ type SpotifyRequestData = {
 type TrackData = {
   id: string;
   uri: string;
+  url: string;
   name: string;
   artist: string;
   album: string;
+  albumUri: string;
+  albumUrl: string;
+  artwork: string;
   playcount: number;
 };
+
+function getSpotifyUrl(uri: string, type: "track" | "album"): string {
+  const id = uri.match(
+    new RegExp(`spotify:${type}:([a-zA-Z0-9]+)`)
+  )?.[1];
+
+  return id ? `https://open.spotify.com/${type}/${id}` : "";
+}
 
 function getTrackId(track: any): string {
   const uri = track?.uri || "";
@@ -40,21 +51,40 @@ function getTrackData(item: any): TrackData | null {
     return null;
   }
 
+  const albumData =
+    track.albumOfTrack ||
+    track.album ||
+    {};
+
   const artists =
     track.artists?.items
       ?.map((artist: any) => artist.profile?.name)
       .filter(Boolean)
       .join(", ") || "";
 
+  const artworkSources =
+    albumData.coverArt?.sources || [];
+
+  // Select the largest available artwork image.
+  const artwork = [...artworkSources]
+    .sort((a: any, b: any) =>
+      (Number(b.width) * Number(b.height)) -
+      (Number(a.width) * Number(a.height))
+    )[0]?.url || "";
+
+  const uri = track.uri || "";
+  const albumUri = albumData.uri || "";
+
   return {
     id: getTrackId(track),
-    uri: track.uri || "",
+    uri,
+    url: getSpotifyUrl(uri, "track"),
     name: track.name || "",
     artist: artists,
-    album:
-      track.albumOfTrack?.name ||
-      track.album?.name ||
-      "",
+    album: albumData.name || "",
+    albumUri,
+    albumUrl: getSpotifyUrl(albumUri, "album"),
+    artwork,
     playcount: Number(track.playcount) || 0
   };
 }
@@ -65,8 +95,8 @@ async function main() {
   console.log("==================================\n");
 
   const browser = await chromium.launch({
-  headless: process.env.CI === "true"
-});
+    headless: process.env.CI === "true"
+  });
 
   try {
     const context = await browser.newContext({
@@ -97,25 +127,21 @@ async function main() {
         return;
       }
 
-      // Only capture the actual playlist tracks request.
-// Ignore playlistPermissions and all unrelated requests.
-if (body.operationName !== "fetchPlaylist") {
-  return;
-}
+      if (body.operationName !== "fetchPlaylist") {
+        return;
+      }
 
-// Never allow another request to overwrite the captured one.
-if (capturedRequest) {
-  return;
-}
+      if (capturedRequest) {
+        return;
+      }
 
       console.log(
         "Spotify playlist request detected:",
-        body.operationName || "Unknown operation"
+        body.operationName
       );
 
       capturedRequest = (async () => {
         const originalHeaders = await request.allHeaders();
-
         const headers: Record<string, string> = {};
 
         for (const [key, value] of Object.entries(originalHeaders)) {
@@ -239,32 +265,14 @@ if (capturedRequest) {
       return parsed;
     }
 
-    // Fetch the first page to discover the actual playlist size.
     console.log("\nFetching playlist contents...");
 
     const firstResponse = await getPlaylist(0, BATCH_SIZE);
 
     const firstContent =
       firstResponse?.data?.playlistV2?.content;
-      console.log(
-  "\nPLAYLIST RESPONSE STRUCTURE:"
-);
-
-console.log(
-  JSON.stringify(firstResponse.data.playlistV2, null, 2).slice(0, 8000)
-);
 
     if (!firstContent || !Array.isArray(firstContent.items)) {
-      console.log(
-        "Response top-level keys:",
-        Object.keys(firstResponse || {})
-      );
-
-      console.log(
-        "Response data keys:",
-        Object.keys(firstResponse?.data || {})
-      );
-
       throw new Error(
         "Spotify returned an unexpected playlist response. " +
         "The response structure may have changed."
@@ -325,18 +333,22 @@ console.log(
       ).values()
     );
 
+    const artworkCount = uniqueTracks.filter(
+      track => track.artwork
+    ).length;
+
     console.log("\n==================================");
     console.log("COLLECTION RESULTS");
     console.log("==================================");
     console.log("Playlist entries:", allTracks.length);
     console.log("Valid tracks:", tracks.length);
     console.log("Unique track IDs:", uniqueTracks.length);
+    console.log("Tracks with artwork:", artworkCount);
     console.log(
       "Duplicate entries:",
       tracks.length - uniqueTracks.length
     );
 
-    // Save website-ready JSON.
     const output = {
       playlistId: PLAYLIST_ID,
       updatedAt: new Date().toISOString(),
@@ -345,9 +357,12 @@ console.log(
       tracks: uniqueTracks
     };
 
-    fs.mkdirSync("data", { recursive: true });
-
+    // Save the main historical/project data file.
     const outputPath = path.resolve("data/playlist.json");
+
+    fs.mkdirSync(path.dirname(outputPath), {
+      recursive: true
+    });
 
     fs.writeFileSync(
       outputPath,
@@ -355,7 +370,23 @@ console.log(
       "utf8"
     );
 
-    console.log("\nSaved:", outputPath);
+    // Also save a copy that Angular can serve to the website.
+    const websiteOutputPath = path.resolve(
+      "website/public/data/playlist.json"
+    );
+
+    fs.mkdirSync(path.dirname(websiteOutputPath), {
+      recursive: true
+    });
+
+    fs.writeFileSync(
+      websiteOutputPath,
+      JSON.stringify(output, null, 2),
+      "utf8"
+    );
+
+    console.log("\nSaved project data:", outputPath);
+    console.log("Saved website data:", websiteOutputPath);
     console.log("==================================");
     console.log("COLLECTION COMPLETE");
     console.log("==================================");
