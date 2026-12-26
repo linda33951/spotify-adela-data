@@ -1,4 +1,3 @@
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -20,6 +19,22 @@ interface PlaylistData {
   updatedAt: string;
 }
 
+interface HistoricalDay {
+  date: string;
+  streams: number | null;
+}
+
+interface HistoricalTrack {
+  trackId: string;
+  trackName: string;
+  dailyStreams: HistoricalDay[];
+}
+
+interface BiggestDay {
+  date: string;
+  streams: number;
+}
+
 @Component({
   selector: 'app-track-page',
   standalone: true,
@@ -32,6 +47,9 @@ export class TrackPage implements OnInit {
   loading = true;
   error = '';
   updatedAt = '';
+
+  biggestDay: BiggestDay | null = null;
+  biggestDayLoading = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -57,10 +75,14 @@ export class TrackPage implements OnInit {
     this.loading = true;
     this.error = '';
     this.track = undefined;
+    this.biggestDay = null;
+    this.biggestDayLoading = true;
     this.cdr.markForCheck();
 
     try {
-      const response = await fetch(new URL('data/playlist.json', document.baseURI));
+      const response = await fetch(
+        new URL('data/playlist.json', document.baseURI)
+      );
 
       if (!response.ok) {
         throw new Error('Could not load playlist data.');
@@ -73,6 +95,8 @@ export class TrackPage implements OnInit {
 
       if (!this.track) {
         this.error = 'This track could not be found in the collected playlist.';
+      } else {
+        await this.loadBiggestDay(id);
       }
 
       console.log('Track loaded:', this.track?.name ?? 'Not found');
@@ -82,7 +106,58 @@ export class TrackPage implements OnInit {
       this.error = 'Unable to load track information.';
     } finally {
       this.loading = false;
+      this.biggestDayLoading = false;
       this.cdr.markForCheck();
+    }
+  }
+
+  async loadBiggestDay(trackId: string): Promise<void> {
+    try {
+      const response = await fetch(
+        new URL('data/historical.json', document.baseURI)
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not load historical data.');
+      }
+
+      const historicalTracks: HistoricalTrack[] = await response.json();
+
+      const historicalTrack = historicalTracks.find(
+        item => item.trackId === trackId
+      );
+
+      if (!historicalTrack) {
+        this.biggestDay = null;
+        return;
+      }
+
+      const recordedDays = (historicalTrack.dailyStreams ?? [])
+        .filter(
+          day =>
+            typeof day.streams === 'number' &&
+            Number.isFinite(day.streams)
+        )
+        .sort((a, b) => b.streams! - a.streams!);
+
+      if (recordedDays.length > 0) {
+        this.biggestDay = {
+          date: recordedDays[0].date,
+          streams: recordedDays[0].streams!
+        };
+      } else {
+        this.biggestDay = null;
+      }
+
+      console.log(
+        'Biggest day for',
+        historicalTrack.trackName,
+        this.biggestDay
+      );
+
+    } catch (error) {
+      console.error('Biggest day loading failed:', error);
+      this.biggestDay = null;
     }
   }
 
@@ -106,6 +181,18 @@ export class TrackPage implements OnInit {
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
+    });
+  }
+
+  formatDayDate(value: string): string {
+    if (!value) return 'Not available';
+
+    const [year, month, day] = value.split('-').map(Number);
+
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
     });
   }
 }

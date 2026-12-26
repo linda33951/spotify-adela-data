@@ -110,13 +110,24 @@
         </article>
 
         <article class="track-stat-card">
-          <div class="stat-top">
-            <span class="stat-label">ALBUM</span>
-            <span class="stat-icon">▤</span>
-          </div>
-          <strong class="album-stat">{{ track.album }}</strong>
-          <span class="stat-note">Original release</span>
-        </article>
+  <div class="stat-top">
+    <span class="stat-label">BIGGEST DAILY STREAMS</span>
+    <span class="stat-icon">↗</span>
+  </div>
+
+  @if (biggestDayLoading) {
+    <strong>Loading...</strong>
+    <span class="stat-note">Finding highest daily streams</span>
+  } @else if (biggestDay) {
+    <strong>{{ formatNumber(biggestDay.streams) }}</strong>
+    <span class="stat-note">
+      {{ formatDayDate(biggestDay.date) }}
+    </span>
+  } @else {
+    <strong>—</strong>
+    <span class="stat-note">No historical data available</span>
+  }
+</article>
 
       </section>
 
