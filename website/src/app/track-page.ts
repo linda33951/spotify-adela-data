@@ -1,3 +1,4 @@
+
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -96,7 +97,9 @@ export class TrackPage implements OnInit {
       );
 
       if (!response.ok) {
-        throw new Error('Could not load playlist data.');
+        throw new Error(
+          `Could not load playlist data: ${response.status}`
+        );
       }
 
       const data: PlaylistData = await response.json();
@@ -123,68 +126,84 @@ export class TrackPage implements OnInit {
   }
 
   async loadBiggestDay(trackId: string): Promise<void> {
-  this.biggestDayLoading = true;
-  this.biggestDay = null;
-
-  try {
-    const [biggestResponse, historicalResponse] = await Promise.all([
-      fetch(new URL('data/biggest.json', document.baseURI)),
-      fetch(new URL('data/historical.json', document.baseURI))
-    ]);
-
-    if (!biggestResponse.ok) {
-      throw new Error('Could not load biggest.json');
-    }
-
-    if (!historicalResponse.ok) {
-      throw new Error('Could not load historical.json');
-    }
-
-    const biggestData: BiggestData = await biggestResponse.json();
-    const historicalData: HistoricalTrack[] =
-      await historicalResponse.json();
-
-    const savedPeak = biggestData.tracks[trackId];
-
-    const historicalTrack = historicalData.find(
-      item => item.trackId === trackId
-    );
-
-    const recordedDays = (historicalTrack?.dailyStreams ?? [])
-      .filter(day => typeof day.streams === 'number')
-      .sort((a, b) => b.streams! - a.streams!);
-
-    const latestHistoricalPeak = recordedDays[0];
-
-    if (
-      latestHistoricalPeak &&
-      (!savedPeak || latestHistoricalPeak.streams! > savedPeak.streams)
-    ) {
-      this.biggestDay = {
-        streams: latestHistoricalPeak.streams!,
-        date: latestHistoricalPeak.date
-      };
-    } else if (savedPeak) {
-      this.biggestDay = {
-        streams: savedPeak.streams,
-        date: null
-      };
-    }
-
-    console.log(
-      'Peak loaded:',
-      historicalTrack?.trackName ?? savedPeak?.trackName,
-      this.biggestDay
-    );
-
-  } catch (error) {
-    console.error('Peak loading failed:', error);
+    this.biggestDayLoading = true;
     this.biggestDay = null;
-  } finally {
-    this.biggestDayLoading = false;
-    this.cdr.markForCheck();
+
+    try {
+      // Load the saved all-time peak.
+      const biggestResponse = await fetch(
+        new URL('data/biggest.json', document.baseURI)
+      );
+
+      if (!biggestResponse.ok) {
+        throw new Error(
+          `Could not load biggest.json: ${biggestResponse.status}`
+        );
+      }
+
+      const biggestData: BiggestData = await biggestResponse.json();
+
+      const savedPeak = biggestData.tracks?.[trackId];
+
+      // Display the saved peak immediately.
+      if (savedPeak && typeof savedPeak.streams === 'number') {
+        this.biggestDay = {
+          streams: savedPeak.streams,
+          date: null
+        };
+      }
+
+      console.log('Saved peak:', savedPeak);
+
+      // Check historical daily data for a newer, higher record.
+      // If this file fails to load, the saved peak remains visible.
+      try {
+        const historicalResponse = await fetch(
+          new URL('data/historical.json', document.baseURI)
+        );
+
+        if (historicalResponse.ok) {
+          const historicalData: HistoricalTrack[] =
+            await historicalResponse.json();
+
+          const historicalTrack = historicalData.find(
+            item => item.trackId === trackId
+          );
+
+          const recordedDays = (historicalTrack?.dailyStreams ?? [])
+            .filter(
+              (day): day is HistoricalDay & { streams: number } =>
+                typeof day.streams === 'number'
+            )
+            .sort((a, b) => b.streams - a.streams);
+
+          const historicalPeak = recordedDays[0];
+
+          if (
+            historicalPeak &&
+            (!this.biggestDay ||
+              historicalPeak.streams > this.biggestDay.streams)
+          ) {
+            this.biggestDay = {
+              streams: historicalPeak.streams,
+              date: historicalPeak.date
+            };
+          }
+        }
+      } catch (historyError) {
+        console.warn('Historical data unavailable:', historyError);
+      }
+
+      console.log('Final peak displayed:', this.biggestDay);
+
+    } catch (error) {
+      console.error('Peak loading failed:', error);
+      this.biggestDay = null;
+    } finally {
+      this.biggestDayLoading = false;
+      this.cdr.markForCheck();
+    }
   }
-}
 
   formatNumber(value: number): string {
     return new Intl.NumberFormat('en-US').format(value);
