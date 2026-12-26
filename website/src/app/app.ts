@@ -58,8 +58,10 @@ export class App implements OnInit {
   }
 
   private updatePage(): void {
-    this.isTrackPage = this.router.url.startsWith('/track/');
-  }
+  this.isTrackPage =
+    this.router.url.startsWith('/track/') ||
+    this.router.url.startsWith('/biggest-days');
+}
 
   ngOnInit(): void {
     this.loadPlaylist();
