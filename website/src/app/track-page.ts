@@ -36,6 +36,16 @@ interface BiggestDay {
   streams: number;
 }
 
+interface BiggestTrack {
+  trackName: string;
+  streams: number;
+}
+
+interface BiggestData {
+  updatedAt: string;
+  tracks: Record<string, BiggestTrack>;
+}
+
 @Component({
   selector: 'app-track-page',
   standalone: true,
@@ -113,62 +123,68 @@ export class TrackPage implements OnInit {
   }
 
   async loadBiggestDay(trackId: string): Promise<void> {
-    try {
-      const response = await fetch(
-        new URL('data/historical.json', document.baseURI)
-      );
-
-      if (!response.ok) {
-        throw new Error('Could not load historical data.');
-      }
-
-      const historicalTracks: HistoricalTrack[] = await response.json();
-
-      const historicalTrack = historicalTracks.find(
-        item => item.trackId === trackId
-      );
-
-      if (!historicalTrack) {
-        this.biggestDay = null;
-        return;
-      }
-
-      const recordedDays = (historicalTrack.dailyStreams ?? [])
-  .filter(
-    day =>
-      typeof day.streams === 'number' &&
-      Number.isFinite(day.streams)
-  )
-  .sort((a, b) => b.streams! - a.streams!);
-
-const historicalPeak = historicalTrack.allTimePeak ?? 0;
-const recordedPeak = recordedDays[0];
-
-if (recordedPeak && recordedPeak.streams! >= historicalPeak) {
-  this.biggestDay = {
-    streams: recordedPeak.streams!,
-    date: recordedPeak.date
-  };
-} else if (historicalPeak > 0) {
-  this.biggestDay = {
-    streams: historicalPeak,
-    date: null
-  };
-} else {
+  this.biggestDayLoading = true;
   this.biggestDay = null;
-}
 
-      console.log(
-        'Biggest day for',
-        historicalTrack.trackName,
-        this.biggestDay
-      );
+  try {
+    const [biggestResponse, historicalResponse] = await Promise.all([
+      fetch(new URL('data/biggest.json', document.baseURI)),
+      fetch(new URL('data/historical.json', document.baseURI))
+    ]);
 
-    } catch (error) {
-      console.error('Biggest day loading failed:', error);
-      this.biggestDay = null;
+    if (!biggestResponse.ok) {
+      throw new Error('Could not load biggest.json');
     }
+
+    if (!historicalResponse.ok) {
+      throw new Error('Could not load historical.json');
+    }
+
+    const biggestData: BiggestData = await biggestResponse.json();
+    const historicalData: HistoricalTrack[] =
+      await historicalResponse.json();
+
+    const savedPeak = biggestData.tracks[trackId];
+
+    const historicalTrack = historicalData.find(
+      item => item.trackId === trackId
+    );
+
+    const recordedDays = (historicalTrack?.dailyStreams ?? [])
+      .filter(day => typeof day.streams === 'number')
+      .sort((a, b) => b.streams! - a.streams!);
+
+    const latestHistoricalPeak = recordedDays[0];
+
+    if (
+      latestHistoricalPeak &&
+      (!savedPeak || latestHistoricalPeak.streams! > savedPeak.streams)
+    ) {
+      this.biggestDay = {
+        streams: latestHistoricalPeak.streams!,
+        date: latestHistoricalPeak.date
+      };
+    } else if (savedPeak) {
+      this.biggestDay = {
+        streams: savedPeak.streams,
+        date: null
+      };
+    }
+
+    console.log(
+      'Peak loaded:',
+      historicalTrack?.trackName ?? savedPeak?.trackName,
+      this.biggestDay
+    );
+
+  } catch (error) {
+    console.error('Peak loading failed:', error);
+    this.biggestDay = null;
+  } finally {
+    this.biggestDayLoading = false;
+    this.cdr.markForCheck();
   }
+}
 
   formatNumber(value: number): string {
     return new Intl.NumberFormat('en-US').format(value);
