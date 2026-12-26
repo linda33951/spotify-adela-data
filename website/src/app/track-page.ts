@@ -28,10 +28,11 @@ interface HistoricalTrack {
   trackId: string;
   trackName: string;
   dailyStreams: HistoricalDay[];
+  allTimePeak?: number;
 }
 
 interface BiggestDay {
-  date: string;
+  date: string | null;
   streams: number;
 }
 
@@ -133,21 +134,29 @@ export class TrackPage implements OnInit {
       }
 
       const recordedDays = (historicalTrack.dailyStreams ?? [])
-        .filter(
-          day =>
-            typeof day.streams === 'number' &&
-            Number.isFinite(day.streams)
-        )
-        .sort((a, b) => b.streams! - a.streams!);
+  .filter(
+    day =>
+      typeof day.streams === 'number' &&
+      Number.isFinite(day.streams)
+  )
+  .sort((a, b) => b.streams! - a.streams!);
 
-      if (recordedDays.length > 0) {
-        this.biggestDay = {
-          date: recordedDays[0].date,
-          streams: recordedDays[0].streams!
-        };
-      } else {
-        this.biggestDay = null;
-      }
+const historicalPeak = historicalTrack.allTimePeak ?? 0;
+const recordedPeak = recordedDays[0];
+
+if (recordedPeak && recordedPeak.streams! >= historicalPeak) {
+  this.biggestDay = {
+    streams: recordedPeak.streams!,
+    date: recordedPeak.date
+  };
+} else if (historicalPeak > 0) {
+  this.biggestDay = {
+    streams: historicalPeak,
+    date: null
+  };
+} else {
+  this.biggestDay = null;
+}
 
       console.log(
         'Biggest day for',

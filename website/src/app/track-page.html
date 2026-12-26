@@ -111,9 +111,28 @@
 
         <article class="track-stat-card">
   <div class="stat-top">
-    <span class="stat-label">BIGGEST DAILY STREAMS</span>
+    <span class="stat-label">ALL-TIME DAILY PEAK</span>
     <span class="stat-icon">↗</span>
   </div>
+
+  @if (biggestDayLoading) {
+    <strong>Loading...</strong>
+    <span class="stat-note">Finding highest daily streams</span>
+  } @else if (biggestDay) {
+    <strong>{{ formatNumber(biggestDay.streams) }}</strong>
+
+    <span class="stat-note">
+      @if (biggestDay.date) {
+        {{ formatDayDate(biggestDay.date) }}
+      } @else {
+        Historical peak · Date unavailable
+      }
+    </span>
+  } @else {
+    <strong>—</strong>
+    <span class="stat-note">No peak data available</span>
+  }
+</article>
 
   @if (biggestDayLoading) {
     <strong>Loading...</strong>
