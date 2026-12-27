@@ -1,4 +1,3 @@
-
 name: Update ADÉLA Spotify Statistics
 
 on:
@@ -34,19 +33,39 @@ jobs:
           mkdir -p auth
           printf '%s' "$SPOTIFY_STORAGE_STATE" | base64 --decode > auth/spotify-state.json
 
+      - name: Save previous playlist snapshot
+        run: |
+          mkdir -p data
+          if [ -f data/playlist.json ]; then
+            cp data/playlist.json data/previous-playlist.json
+          else
+            echo "No previous playlist snapshot exists."
+            exit 1
+          fi
+
       - name: Collect Spotify playlist
         run: npx tsx scripts/collect-playlist.ts
 
-      - name: Commit updated playlist data
+      - name: Update daily history and all-time peaks
+        run: npx tsx scripts/update-daily-history.ts
+
+      - name: Remove temporary snapshot
+        run: rm -f data/previous-playlist.json
+
+      - name: Commit updated statistics
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/playlist.json website/public/data/playlist.json
+          git add data/playlist.json
+          git add data/daily-baseline.json
+          git add website/public/data/playlist.json
+          git add website/public/data/historical.json
+          git add website/public/data/biggest.json
 
           if git diff --cached --quiet; then
-            echo "No playlist changes to commit."
+            echo "No changes to commit."
           else
-            git commit -m "Update ADÉLA Spotify playlist data"
+            git commit -m "Update ADÉLA daily Spotify statistics"
             git push
           fi
