@@ -28,6 +28,36 @@ interface PlaylistData {
   tracks: SpotifyTrack[];
 }
 
+interface HistoricalDay {
+  date: string;
+  streams: number | null;
+  changePercent?: number | null;
+}
+
+interface HistoricalTrack {
+  trackId: string;
+  trackName: string;
+  dailyStreams: HistoricalDay[];
+}
+
+interface HistoricalData {
+  source: string;
+  dailyStreamsYear: number;
+  dateRange: {
+    start: string;
+    end: string;
+  };
+  trackCount: number;
+  daysPerTrack: number;
+  tracks: HistoricalTrack[];
+}
+
+interface DailyLeader {
+  track: SpotifyTrack;
+  streams: number;
+  date: string;
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -42,6 +72,10 @@ export class App implements OnInit {
   error = '';
   updatedAt = '';
   isTrackPage = false;
+
+  dailyLeader?: DailyLeader;
+  dailyLoading = true;
+  dailyError = '';
 
   constructor(
     private router: Router,
@@ -58,10 +92,10 @@ export class App implements OnInit {
   }
 
   private updatePage(): void {
-  this.isTrackPage =
-    this.router.url.startsWith('/track/') ||
-    this.router.url.startsWith('/biggest-days');
-}
+    this.isTrackPage =
+      this.router.url.startsWith('/track/') ||
+      this.router.url.startsWith('/biggest-days');
+  }
 
   ngOnInit(): void {
     this.loadPlaylist();
@@ -69,7 +103,9 @@ export class App implements OnInit {
 
   async loadPlaylist(): Promise<void> {
     try {
-      const response = await fetch(new URL('data/playlist.json', document.baseURI));
+      const response = await fetch(
+        new URL('data/playlist.json', document.baseURI)
+      );
 
       if (!response.ok) {
         throw new Error('Could not load playlist data.');
@@ -86,15 +122,111 @@ export class App implements OnInit {
 
       console.log('ADÉLA data loaded:', this.tracks.length, 'tracks');
 
+      await this.loadDailyLeader();
+
     } catch (error) {
       console.error('Playlist loading failed:', error);
 
-      this.error = 'Unable to load Spotify data. Please check the playlist JSON file.';
+      this.error =
+        'Unable to load Spotify data. Please check the playlist JSON file.';
 
     } finally {
       this.loading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  private async loadDailyLeader(): Promise<void> {
+    this.dailyLoading = true;
+    this.dailyError = '';
+
+    try {
+      const response = await fetch(
+        new URL('data/historical.json', document.baseURI)
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not load daily history.');
+      }
+
+      const history: HistoricalData = await response.json();
+
+      this.calculateDailyLeader(history);
+
+    } catch (error) {
+      console.error('Daily statistics loading failed:', error);
+
+      this.dailyLeader = undefined;
+      this.dailyError = 'Daily statistics are currently unavailable.';
+
+    } finally {
+      this.dailyLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private calculateDailyLeader(history: HistoricalData): void {
+    const allDates = history.tracks.flatMap(track =>
+      track.dailyStreams
+        .filter(day =>
+          day.streams !== null &&
+          Number.isFinite(day.streams)
+        )
+        .map(day => day.date)
+    );
+
+    if (allDates.length === 0) {
+      this.dailyLeader = undefined;
+      return;
+    }
+
+    const latestDate = allDates.sort().at(-1);
+
+    if (!latestDate) {
+      this.dailyLeader = undefined;
+      return;
+    }
+
+    const candidates = history.tracks
+      .map(historyTrack => {
+        const dailyEntry = historyTrack.dailyStreams.find(
+          day => day.date === latestDate
+        );
+
+        if (
+          !dailyEntry ||
+          dailyEntry.streams === null ||
+          !Number.isFinite(dailyEntry.streams)
+        ) {
+          return undefined;
+        }
+
+        const playlistTrack = this.tracks.find(
+          track => track.id === historyTrack.trackId
+        ) ?? this.tracks.find(
+          track =>
+            track.name.trim().toLowerCase() ===
+            historyTrack.trackName.trim().toLowerCase()
+        );
+
+        if (!playlistTrack) {
+          return undefined;
+        }
+
+        return {
+          track: playlistTrack,
+          streams: dailyEntry.streams,
+          date: latestDate
+        };
+      })
+      .filter(
+        (candidate): candidate is DailyLeader =>
+          candidate !== undefined
+      );
+
+    candidates.sort((a, b) => b.streams - a.streams);
+
+    this.dailyLeader = candidates[0];
   }
 
   get filteredTracks(): SpotifyTrack[] {
@@ -144,6 +276,18 @@ export class App implements OnInit {
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
+    });
+  }
+
+  formatStatsDate(value: string): string {
+    if (!value) return 'Date unavailable';
+
+    const [year, month, day] = value.split('-').map(Number);
+
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
     });
   }
 

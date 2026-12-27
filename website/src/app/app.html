@@ -258,27 +258,48 @@
 
           <aside class="right-column">
 
-            <section class="panel top-track-panel">
-              <span class="eyebrow">CURRENT #1</span>
-              <h2>Most streamed</h2>
+            
+<section class="panel top-track-panel">
+  <span class="eyebrow">CURRENT #1</span>
+  <h2>Most streamed daily</h2>
 
-              @if (topTrack) {
-                <div class="top-track-art">
-                  <span>{{ topTrack.name.charAt(0) }}</span>
-                  <div class="art-overlay">ADÉLA</div>
-                </div>
+  @if (dailyLoading) {
+    <div class="empty-state">Loading daily statistics...</div>
+  } @else if (dailyLeader) {
+    <div class="top-track-art">
+      @if (dailyLeader.track.artwork) {
+        <img
+          class="top-track-image"
+          [src]="dailyLeader.track.artwork"
+          [alt]="dailyLeader.track.album + ' artwork'"
+        />
+      } @else {
+        <span>{{ dailyLeader.track.name.charAt(0) }}</span>
+      }
 
-                <h3>{{ topTrack.name }}</h3>
-                <p class="top-track-artist">{{ topTrack.artist }}</p>
+      <div class="art-overlay">ADÉLA</div>
+    </div>
 
-                <div class="top-track-streams">
-                  {{ formatNumber(topTrack.playcount) }}
-                  <span>streams</span>
-                </div>
-              } @else {
-                <div class="empty-state">No track data available.</div>
-              }
-            </section>
+    <h3>{{ dailyLeader.track.name }}</h3>
+    <p class="top-track-artist">
+      {{ dailyLeader.track.artist }}
+    </p>
+
+    <div class="top-track-streams">
+      {{ formatNumber(dailyLeader.streams) }}
+      <span>daily streams</span>
+    </div>
+
+    <div class="daily-stats-date">
+      Statistics for {{ formatStatsDate(dailyLeader.date) }}
+    </div>
+  } @else {
+    <div class="empty-state">
+      {{ dailyError || 'No daily statistics available.' }}
+    </div>
+  }
+</section>
+
 
             <section class="panel update-panel">
               <span class="eyebrow">DATA COLLECTION</span>
