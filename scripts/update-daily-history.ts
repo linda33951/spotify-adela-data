@@ -60,7 +60,9 @@ const BIGGEST_FILE = path.join(ROOT, 'website/public/data/biggest.json');
 const STATE_FILE = path.join(ROOT, 'data/daily-baseline.json');
 
 function readJson<T>(file: string): T {
-  return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+  const content = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+
+  return JSON.parse(content) as T;
 }
 
 function writeJson(file: string, data: unknown): void {
