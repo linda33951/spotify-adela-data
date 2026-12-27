@@ -28,10 +28,7 @@ interface HistoricalTrack {
 interface HistoricalData {
   source: string;
   dailyStreamsYear: number;
-  dateRange: {
-    start: string;
-    end: string;
-  };
+  dateRange: { start: string; end: string };
   trackCount: number;
   daysPerTrack: number;
   tracks: HistoricalTrack[];
@@ -56,7 +53,6 @@ interface BaselineState {
 }
 
 const ROOT = process.cwd();
-
 const PLAYLIST_FILE = path.join(ROOT, 'data/playlist.json');
 const PREVIOUS_FILE = path.join(ROOT, 'data/previous-playlist.json');
 const HISTORY_FILE = path.join(ROOT, 'website/public/data/historical.json');
@@ -88,9 +84,10 @@ function argentinaDate(): string {
 
 function previousDate(date: string): string {
   const [year, month, day] = date.split('-').map(Number);
-  const value = new Date(Date.UTC(year, month - 1, day - 1));
 
-  return value.toISOString().slice(0, 10);
+  return new Date(Date.UTC(year, month - 1, day - 1))
+    .toISOString()
+    .slice(0, 10);
 }
 
 function playcountMap(data: PlaylistData): Record<string, number> {
@@ -105,13 +102,45 @@ function playcountMap(data: PlaylistData): Record<string, number> {
   return result;
 }
 
+function updatePercentages(track: HistoricalTrack): void {
+  const days = new Map(
+    track.dailyStreams.map(day => [day.date, day])
+  );
+
+  for (const day of track.dailyStreams) {
+    if (typeof day.streams !== 'number') {
+      day.changePercent = null;
+      continue;
+    }
+
+    const yesterday = days.get(previousDate(day.date));
+
+    if (
+      !yesterday ||
+      typeof yesterday.streams !== 'number' ||
+      yesterday.streams <= 0
+    ) {
+      day.changePercent = null;
+      continue;
+    }
+
+    day.changePercent =
+      ((day.streams - yesterday.streams) / yesterday.streams) * 100;
+  }
+}
+
 async function main(): Promise<void> {
   console.log('Updating daily streaming history...');
 
   const currentPlaylist = readJson<PlaylistData>(PLAYLIST_FILE);
   const previousPlaylist = readJson<PlaylistData>(PREVIOUS_FILE);
 
-  const currentDate = argentinaDate();
+  // The date the workflow is actually running.
+  const collectionDate = argentinaDate();
+
+  // Spotify's newly updated daily figures represent the previous day.
+  const statsDate = previousDate(collectionDate);
+
   const currentCounts = playcountMap(currentPlaylist);
 
   let state: BaselineState;
@@ -119,29 +148,27 @@ async function main(): Promise<void> {
   if (fs.existsSync(STATE_FILE)) {
     const savedState = readJson<BaselineState>(STATE_FILE);
 
-    if (savedState.localDate === currentDate) {
-      // Same day: retain the original baseline.
-      // This prevents repeated runs from counting streams twice.
+    if (savedState.localDate === collectionDate) {
+      // Same collection day: retain the original baseline.
       state = savedState;
     } else {
-      // New day: yesterday's last collected totals become today's baseline.
+      // New collection day: compare against the last collection.
       state = {
-        localDate: currentDate,
+        localDate: collectionDate,
         baselinePlaycounts: savedState.lastCollectedPlaycounts,
         lastCollectedPlaycounts: savedState.lastCollectedPlaycounts
       };
     }
   } else {
-    // First run: use the playlist snapshot from before this collection.
     state = {
-      localDate: currentDate,
+      localDate: collectionDate,
       baselinePlaycounts: playcountMap(previousPlaylist),
       lastCollectedPlaycounts: playcountMap(previousPlaylist)
     };
   }
 
-  const historical: HistoricalData = readJson<HistoricalData>(HISTORY_FILE);
-  const biggest: BiggestData = readJson<BiggestData>(BIGGEST_FILE);
+  const historical = readJson<HistoricalData>(HISTORY_FILE);
+  const biggest = readJson<BiggestData>(BIGGEST_FILE);
 
   const historyTracks = new Map(
     historical.tracks.map(track => [track.trackId, track])
@@ -156,7 +183,7 @@ async function main(): Promise<void> {
     const baseline = state.baselinePlaycounts[id];
 
     if (typeof baseline !== 'number') {
-      console.log(`No baseline for ${currentTrack.name}; skipping daily delta.`);
+      console.log(`No baseline for ${currentTrack.name}; skipping.`);
       continue;
     }
 
@@ -182,37 +209,27 @@ async function main(): Promise<void> {
 
     historyTrack.trackName = currentTrack.name;
 
-    const previousEntry = historyTrack.dailyStreams.find(
-      day => day.date === currentDate
+    const existingDay = historyTrack.dailyStreams.find(
+      day => day.date === statsDate
     );
 
-    // Compare today's daily streams with the previous day's daily streams.
-    const yesterday = previousDate(currentDate);
-
-    const yesterdayEntry = historyTrack.dailyStreams.find(
-      day => day.date === yesterday
-    );
-
-    let changePercent: number | null = null;
-
-    if (
-      yesterdayEntry &&
-      typeof yesterdayEntry.streams === 'number' &&
-      yesterdayEntry.streams > 0
-    ) {
-      changePercent =
-        ((dailyStreams - yesterdayEntry.streams) /
-          yesterdayEntry.streams) * 100;
+    // An unchanged cumulative playcount can mean this workflow is being
+    // repeated with the same snapshot. Do not turn an unknown day into 0,
+    // or overwrite a known spreadsheet value with a false zero.
+    if (dailyStreams === 0) {
+      console.log(
+        `No new difference for ${currentTrack.name}; keeping existing ${statsDate} data.`
+      );
+      continue;
     }
 
     const newEntry: HistoricalDay = {
-      date: currentDate,
-      streams: dailyStreams,
-      changePercent
+      date: statsDate,
+      streams: dailyStreams
     };
 
-    if (previousEntry) {
-      Object.assign(previousEntry, newEntry);
+    if (existingDay) {
+      Object.assign(existingDay, newEntry);
     } else {
       historyTrack.dailyStreams.push(newEntry);
     }
@@ -227,7 +244,7 @@ async function main(): Promise<void> {
       biggest.tracks[id] = {
         trackName: currentTrack.name,
         streams: dailyStreams,
-        date: currentDate
+        date: statsDate
       };
 
       console.log(
@@ -239,24 +256,28 @@ async function main(): Promise<void> {
       historyTrack.allTimePeak ?? 0,
       biggest.tracks[id].streams
     );
+  }
 
-    console.log(
-      `${currentTrack.name}: ${dailyStreams.toLocaleString('en-US')} daily streams`
-    );
+  // Recalculate day-over-day percentages wherever consecutive
+  // days both have valid stream counts.
+  for (const track of historical.tracks) {
+    updatePercentages(track);
   }
 
   historical.updatedAt = new Date().toISOString();
   historical.trackCount = historical.tracks.length;
-
   biggest.updatedAt = new Date().toISOString();
 
+  // Keep the latest collection totals for the next collection day.
   state.lastCollectedPlaycounts = currentCounts;
 
   writeJson(HISTORY_FILE, historical);
   writeJson(BIGGEST_FILE, biggest);
   writeJson(STATE_FILE, state);
 
-  console.log('Daily history updated successfully.');
+  console.log(`Collection date: ${collectionDate}`);
+  console.log(`Statistics date: ${statsDate}`);
+  console.log('Daily history and percentage changes updated successfully.');
 }
 
 main().catch(error => {
