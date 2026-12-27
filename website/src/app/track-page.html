@@ -137,34 +137,89 @@
 
       <section class="history-panel">
 
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">TRACK PERFORMANCE</span>
-            <h2>Streaming history</h2>
-            <p>Explore the song's Spotify performance over time.</p>
-          </div>
-          <span class="coming-soon">COMING SOON</span>
-        </div>
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">TRACK PERFORMANCE</span>
+      <h2>Streaming history</h2>
+      <p>Daily Spotify streams and day-over-day changes.</p>
+    </div>
+    <span class="coming-soon">DAILY DATA</span>
+  </div>
 
-        <div class="history-placeholder">
-          <div class="history-decoration">
-            <span>↗</span>
-          </div>
+  @if (biggestDayLoading) {
+    <div class="history-empty">
+      Loading streaming history...
+    </div>
+  } @else if (historyDays.length > 0) {
 
-          <h3>Every stream tells a story.</h3>
+    <div class="history-summary">
+      <div class="history-summary-card">
+        <span>LATEST RECORDED DAY</span>
+        <strong>{{ formatDayDate(historyDays[0].date) }}</strong>
+      </div>
 
-          <p>
-            Daily streams, historical growth, peak days and chart records
-            will appear here as we build the historical tracking system.
-          </p>
+      <div class="history-summary-card">
+        <span>DAILY STREAMS</span>
+        <strong>{{ formatNumber(historyDays[0].streams) }}</strong>
+      </div>
 
-          <div class="history-legend">
-            <span class="legend-dot"></span>
-            Historical streaming data
-          </div>
-        </div>
+      <div class="history-summary-card">
+        <span>CHANGE VS PREVIOUS DAY</span>
+        <strong
+          [class]="percentClass(historyDays[0].changePercent)"
+        >
+          {{ formatPercent(historyDays[0].changePercent) }}
+        </strong>
+      </div>
+    </div>
 
-      </section>
+    <div class="history-table-wrapper">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Daily streams</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (day of historyDays; track day.date) {
+            <tr>
+              <td>{{ formatDayDate(day.date) }}</td>
+              <td>{{ formatNumber(day.streams) }}</td>
+              <td>
+                <span [class]="percentClass(day.changePercent)">
+                  {{ formatPercent(day.changePercent) }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="history-footnote">
+      Showing the latest 30 recorded days. Percentage changes compare
+      daily streams with the previous calendar day.
+    </p>
+
+  } @else {
+    <div class="history-empty">
+      <div class="history-decoration">
+        ↗
+      </div>
+
+      <h3>No daily history available yet.</h3>
+
+      <p>
+        Daily streaming records will appear here after the collection
+        system has recorded them.
+      </p>
+    </div>
+  }
+
+</section>
 
       <section class="metadata-panel">
 

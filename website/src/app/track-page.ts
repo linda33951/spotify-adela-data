@@ -63,6 +63,9 @@ export class TrackPage implements OnInit {
   biggestDay: BiggestDay | null = null;
   biggestDayLoading = false;
 
+  historyDays: HistoricalDay[] = [];
+  historyLoading = false;
+
   constructor(
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
@@ -88,6 +91,7 @@ export class TrackPage implements OnInit {
     this.error = '';
     this.track = undefined;
     this.biggestDay = null;
+    this.historyDays = [];
     this.biggestDayLoading = true;
     this.cdr.markForCheck();
 
@@ -163,12 +167,20 @@ export class TrackPage implements OnInit {
         );
 
         if (historicalResponse.ok) {
-          const historicalData: HistoricalTrack[] =
-            await historicalResponse.json();
+          const historicalData: HistoricalData =
+  await historicalResponse.json();
 
-          const historicalTrack = historicalData.find(
-            item => item.trackId === trackId
-          );
+const historicalTrack = historicalData.tracks.find(
+  item => item.trackId === trackId
+);
+
+this.historyDays = (historicalTrack?.dailyStreams ?? [])
+  .filter(
+    (day): day is HistoricalDay & { streams: number } =>
+      typeof day.streams === 'number'
+  )
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 30);
 
           const recordedDays = (historicalTrack?.dailyStreams ?? [])
             .filter(
@@ -239,4 +251,24 @@ export class TrackPage implements OnInit {
       year: 'numeric'
     });
   }
+  formatPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined) {
+    return '—';
+  }
+
+  const sign = value > 0 ? '+' : '';
+
+  return `${sign}${value.toFixed(1)}%`;
+}
+
+percentClass(value: number | null | undefined): string {
+  if (value === null || value === undefined) {
+    return 'neutral';
+  }
+
+  if (value > 0) return 'positive';
+  if (value < 0) return 'negative';
+
+  return 'neutral';
+}
 }

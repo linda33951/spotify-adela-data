@@ -559,3 +559,131 @@
     text-align: left;
   }
 }
+
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 27px;
+}
+
+.history-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px;
+  background: #1b171e;
+  border: 1px solid #332832;
+  border-radius: 9px;
+  min-width: 0;
+}
+
+.history-summary-card span {
+  color: #a49ca8;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.history-summary-card strong {
+  color: #f58ab5;
+  font-size: clamp(15px, 2vw, 21px);
+  overflow-wrap: anywhere;
+}
+
+.history-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 22px;
+  border: 1px solid #302832;
+  border-radius: 9px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.history-table th {
+  padding: 14px 17px;
+  background: #211a22;
+  color: #a49ca8;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.history-table td {
+  padding: 14px 17px;
+  border-top: 1px solid #29232c;
+  color: #e8e0e8;
+  font-size: 11px;
+}
+
+.history-table tbody tr:hover {
+  background: #f078a809;
+}
+
+.positive {
+  color: #75d6a0 !important;
+}
+
+.negative {
+  color: #ff829d !important;
+}
+
+.neutral {
+  color: #918995 !important;
+}
+
+.history-footnote {
+  margin-top: 15px;
+  color: #77717d;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.history-empty {
+  min-height: 180px;
+  margin-top: 27px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #aaa2ad;
+  border: 1px dashed #39313a;
+  border-radius: 9px;
+  padding: 25px;
+  font-size: 11px;
+}
+
+.history-empty h3 {
+  color: #f5f3f5;
+  font-size: 16px;
+  margin: 15px 0 5px;
+}
+
+.history-empty p {
+  max-width: 430px;
+  color: #8e8993;
+  line-height: 1.8;
+}
+
+@media (max-width: 650px) {
+  .history-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .history-summary-card {
+    padding: 15px;
+  }
+
+  .history-table th,
+  .history-table td {
+    padding: 12px;
+  }
+}
