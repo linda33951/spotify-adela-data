@@ -23,6 +23,13 @@ interface PlaylistData {
 interface HistoricalDay {
   date: string;
   streams: number | null;
+  changePercent?: number | null;
+}
+
+interface DisplayHistoryDay {
+  date: string;
+  streams: number;
+  changePercent?: number | null;
 }
 
 interface HistoricalTrack {
@@ -30,6 +37,18 @@ interface HistoricalTrack {
   trackName: string;
   dailyStreams: HistoricalDay[];
   allTimePeak?: number;
+}
+
+interface HistoricalData {
+  source?: string;
+  dailyStreamsYear?: number;
+  dateRange?: {
+    start: string;
+    end: string;
+  };
+  trackCount?: number;
+  daysPerTrack?: number;
+  tracks: HistoricalTrack[];
 }
 
 interface BiggestDay {
@@ -40,6 +59,7 @@ interface BiggestDay {
 interface BiggestTrack {
   trackName: string;
   streams: number;
+  date?: string | null;
 }
 
 interface BiggestData {
@@ -63,7 +83,7 @@ export class TrackPage implements OnInit {
   biggestDay: BiggestDay | null = null;
   biggestDayLoading = false;
 
-  historyDays: HistoricalDay[] = [];
+  historyDays: DisplayHistoryDay[] = [];
   historyLoading = false;
 
   constructor(
@@ -93,6 +113,7 @@ export class TrackPage implements OnInit {
     this.biggestDay = null;
     this.historyDays = [];
     this.biggestDayLoading = true;
+    this.historyLoading = true;
     this.cdr.markForCheck();
 
     try {
@@ -125,13 +146,16 @@ export class TrackPage implements OnInit {
     } finally {
       this.loading = false;
       this.biggestDayLoading = false;
+      this.historyLoading = false;
       this.cdr.markForCheck();
     }
   }
 
   async loadBiggestDay(trackId: string): Promise<void> {
     this.biggestDayLoading = true;
+    this.historyLoading = true;
     this.biggestDay = null;
+    this.historyDays = [];
 
     try {
       // Load the saved all-time peak.
@@ -139,80 +163,77 @@ export class TrackPage implements OnInit {
         new URL('data/biggest.json', document.baseURI)
       );
 
-      if (!biggestResponse.ok) {
+      if (biggestResponse.ok) {
+        const biggestData: BiggestData = await biggestResponse.json();
+        const savedPeak = biggestData.tracks?.[trackId];
+
+        if (savedPeak && typeof savedPeak.streams === 'number') {
+          this.biggestDay = {
+            streams: savedPeak.streams,
+            date: savedPeak.date ?? null
+          };
+        }
+
+        console.log('Saved peak:', savedPeak);
+      }
+
+      // Load historical daily streams.
+      const historicalResponse = await fetch(
+        new URL('data/historical.json', document.baseURI)
+      );
+
+      if (!historicalResponse.ok) {
         throw new Error(
-          `Could not load biggest.json: ${biggestResponse.status}`
+          `Could not load historical.json: ${historicalResponse.status}`
         );
       }
 
-      const biggestData: BiggestData = await biggestResponse.json();
+      const historicalData: HistoricalData =
+        await historicalResponse.json();
 
-      const savedPeak = biggestData.tracks?.[trackId];
+      const historicalTrack = historicalData.tracks?.find(
+        (item: HistoricalTrack) => item.trackId === trackId
+      );
 
-      // Display the saved peak immediately.
-      if (savedPeak && typeof savedPeak.streams === 'number') {
+      const recordedDays: DisplayHistoryDay[] =
+        (historicalTrack?.dailyStreams ?? [])
+          .filter(
+            (day: HistoricalDay): day is HistoricalDay & { streams: number } =>
+              typeof day.streams === 'number'
+          )
+          .map((day: HistoricalDay) => ({
+            date: day.date,
+            streams: day.streams as number,
+            changePercent: day.changePercent ?? null
+          }))
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+      // Show the latest 30 recorded days.
+      this.historyDays = recordedDays.slice(0, 30);
+
+      // Find the highest daily value in historical data.
+      const historicalPeak = [...recordedDays]
+        .sort((a, b) => b.streams - a.streams)[0];
+
+      if (
+        historicalPeak &&
+        (!this.biggestDay ||
+          historicalPeak.streams > this.biggestDay.streams)
+      ) {
         this.biggestDay = {
-          streams: savedPeak.streams,
-          date: null
+          streams: historicalPeak.streams,
+          date: historicalPeak.date
         };
       }
 
-      console.log('Saved peak:', savedPeak);
-
-      // Check historical daily data for a newer, higher record.
-      // If this file fails to load, the saved peak remains visible.
-      try {
-        const historicalResponse = await fetch(
-          new URL('data/historical.json', document.baseURI)
-        );
-
-        if (historicalResponse.ok) {
-          const historicalData: HistoricalData =
-  await historicalResponse.json();
-
-const historicalTrack = historicalData.tracks.find(
-  item => item.trackId === trackId
-);
-
-this.historyDays = (historicalTrack?.dailyStreams ?? [])
-  .filter(
-    (day): day is HistoricalDay & { streams: number } =>
-      typeof day.streams === 'number'
-  )
-  .sort((a, b) => b.date.localeCompare(a.date))
-  .slice(0, 30);
-
-          const recordedDays = (historicalTrack?.dailyStreams ?? [])
-            .filter(
-              (day): day is HistoricalDay & { streams: number } =>
-                typeof day.streams === 'number'
-            )
-            .sort((a, b) => b.streams - a.streams);
-
-          const historicalPeak = recordedDays[0];
-
-          if (
-            historicalPeak &&
-            (!this.biggestDay ||
-              historicalPeak.streams > this.biggestDay.streams)
-          ) {
-            this.biggestDay = {
-              streams: historicalPeak.streams,
-              date: historicalPeak.date
-            };
-          }
-        }
-      } catch (historyError) {
-        console.warn('Historical data unavailable:', historyError);
-      }
-
+      console.log('Historical days:', this.historyDays.length);
       console.log('Final peak displayed:', this.biggestDay);
 
     } catch (error) {
-      console.error('Peak loading failed:', error);
-      this.biggestDay = null;
+      console.error('Historical data loading failed:', error);
     } finally {
       this.biggestDayLoading = false;
+      this.historyLoading = false;
       this.cdr.markForCheck();
     }
   }
@@ -251,24 +272,25 @@ this.historyDays = (historicalTrack?.dailyStreams ?? [])
       year: 'numeric'
     });
   }
+
   formatPercent(value: number | null | undefined): string {
-  if (value === null || value === undefined) {
-    return '—';
+    if (value === null || value === undefined) {
+      return '—';
+    }
+
+    const sign = value > 0 ? '+' : '';
+
+    return `${sign}${value.toFixed(1)}%`;
   }
 
-  const sign = value > 0 ? '+' : '';
+  percentClass(value: number | null | undefined): string {
+    if (value === null || value === undefined) {
+      return 'neutral';
+    }
 
-  return `${sign}${value.toFixed(1)}%`;
-}
+    if (value > 0) return 'positive';
+    if (value < 0) return 'negative';
 
-percentClass(value: number | null | undefined): string {
-  if (value === null || value === undefined) {
     return 'neutral';
   }
-
-  if (value > 0) return 'positive';
-  if (value < 0) return 'negative';
-
-  return 'neutral';
-}
 }
