@@ -91,135 +91,131 @@
 
       <section class="track-stats">
 
-  <article class="track-stat-card featured">
-    <div class="stat-top">
-      <span class="stat-label">TOTAL SPOTIFY STREAMS</span>
-      <span class="stat-icon">♫</span>
-    </div>
-    <strong>{{ formatCompact(track.playcount) }}</strong>
-    <span class="stat-note">Current collected total</span>
-  </article>
+        <article class="track-stat-card featured">
+          <div class="stat-top">
+            <span class="stat-label">TOTAL SPOTIFY STREAMS</span>
+            <span class="stat-icon">♫</span>
+          </div>
+          <strong>{{ formatCompact(track.playcount) }}</strong>
+          <span class="stat-note">Current collected total</span>
+        </article>
 
-  <article class="track-stat-card">
-    <div class="stat-top">
-      <span class="stat-label">EXACT STREAM COUNT</span>
-      <span class="stat-icon">#</span>
-    </div>
-    <strong>{{ formatNumber(track.playcount) }}</strong>
-    <span class="stat-note">Spotify playcount</span>
-  </article>
+        <article class="track-stat-card">
+          <div class="stat-top">
+            <span class="stat-label">EXACT STREAM COUNT</span>
+            <span class="stat-icon">#</span>
+          </div>
+          <strong>{{ formatNumber(track.playcount) }}</strong>
+          <span class="stat-note">Spotify playcount</span>
+        </article>
 
-  <article class="track-stat-card">
-    <div class="stat-top">
-      <span class="stat-label">ALL-TIME DAILY PEAK</span>
-      <span class="stat-icon">↗</span>
-    </div>
+        <article class="track-stat-card">
+          <div class="stat-top">
+            <span class="stat-label">ALL-TIME DAILY PEAK</span>
+            <span class="stat-icon">↗</span>
+          </div>
 
-    @if (biggestDayLoading) {
-      <strong>Loading...</strong>
-      <span class="stat-note">Finding highest daily streams</span>
-    } @else if (biggestDay) {
-      <strong>{{ formatNumber(biggestDay.streams) }}</strong>
-      <span class="stat-note">
-        @if (biggestDay.date) {
-          {{ formatDayDate(biggestDay.date) }}
-        } @else {
-          Historical peak · Date unavailable
-        }
-      </span>
-    } @else {
-      <strong>—</strong>
-      <span class="stat-note">No peak data available</span>
-    }
-  </article>
+          @if (biggestDayLoading) {
+            <strong>Loading...</strong>
+            <span class="stat-note">Finding highest daily streams</span>
+          } @else if (biggestDay) {
+            <strong>{{ formatNumber(biggestDay.streams) }}</strong>
+            <span class="stat-note">
+              @if (biggestDay.date) {
+                {{ formatDayDate(biggestDay.date) }}
+              } @else {
+                Historical peak · Date unavailable
+              }
+            </span>
+          } @else {
+            <strong>—</strong>
+            <span class="stat-note">No peak data available</span>
+          }
+        </article>
 
-</section>
+      </section>
 
       <section class="history-panel">
 
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">TRACK PERFORMANCE</span>
-      <h2>Streaming history</h2>
-      <p>Daily Spotify streams and day-over-day changes.</p>
-    </div>
-    <span class="coming-soon">DAILY DATA</span>
-  </div>
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">TRACK PERFORMANCE</span>
+            <h2>Streaming history</h2>
+            <p>Daily Spotify streams and day-over-day changes.</p>
+          </div>
+          <span class="coming-soon">DAILY DATA</span>
+        </div>
 
-  @if (biggestDayLoading) {
-    <div class="history-empty">
-      Loading streaming history...
-    </div>
-  } @else if (historyDays.length > 0) {
+        @if (biggestDayLoading) {
+          <div class="history-empty">
+            Loading streaming history...
+          </div>
+        } @else if (historyDays.length > 0) {
 
-    <div class="history-summary">
-      <div class="history-summary-card">
-        <span>LATEST RECORDED DAY</span>
-        <strong>{{ formatDayDate(historyDays[0].date) }}</strong>
-      </div>
+          <div class="history-summary">
+            <div class="history-summary-card">
+              <span>LATEST RECORDED DAY</span>
+              <strong>{{ formatDayDate(historyDays[0].date) }}</strong>
+            </div>
 
-      <div class="history-summary-card">
-        <span>DAILY STREAMS</span>
-        <strong>{{ formatNumber(historyDays[0].streams) }}</strong>
-      </div>
+            <div class="history-summary-card">
+              <span>DAILY STREAMS</span>
+              <strong>{{ formatNumber(historyDays[0].streams) }}</strong>
+            </div>
 
-      <div class="history-summary-card">
-        <span>CHANGE VS PREVIOUS DAY</span>
-        <strong
-          [class]="percentClass(historyDays[0].changePercent)"
-        >
-          {{ formatPercent(historyDays[0].changePercent) }}
-        </strong>
-      </div>
-    </div>
+            <div class="history-summary-card">
+              <span>CHANGE VS PREVIOUS DAY</span>
+              <strong [class]="percentClass(historyDays[0].changePercent)">
+                {{ formatPercent(historyDays[0].changePercent) }}
+              </strong>
+            </div>
+          </div>
 
-    <div class="history-table-wrapper">
-      <table class="history-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Daily streams</th>
-            <th>Change</th>
-          </tr>
-        </thead>
+          <div class="history-table-wrapper">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Daily streams</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
 
-        <tbody>
-          @for (day of historyDays; track day.date) {
-            <tr>
-              <td>{{ formatDayDate(day.date) }}</td>
-              <td>{{ formatNumber(day.streams) }}</td>
-              <td>
-                <span [class]="percentClass(day.changePercent)">
-                  {{ formatPercent(day.changePercent) }}
-                </span>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+              <tbody>
+                @for (day of historyDays; track day.date) {
+                  <tr>
+                    <td>{{ formatDayDate(day.date) }}</td>
+                    <td>{{ formatNumber(day.streams) }}</td>
+                    <td>
+                      <span [class]="percentClass(day.changePercent)">
+                        {{ formatPercent(day.changePercent) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
 
-    <p class="history-footnote">
-      Showing the latest 30 recorded days. Percentage changes compare
-      daily streams with the previous calendar day.
-    </p>
+          <p class="history-footnote">
+            Showing the latest 30 recorded days. Percentage changes compare
+            daily streams with the previous calendar day.
+          </p>
 
-  } @else {
-    <div class="history-empty">
-      <div class="history-decoration">
-        ↗
-      </div>
+        } @else {
+          <div class="history-empty">
+            <div class="history-decoration">↗</div>
 
-      <h3>No daily history available yet.</h3>
+            <h3>No daily history available yet.</h3>
 
-      <p>
-        Daily streaming records will appear here after the collection
-        system has recorded them.
-      </p>
-    </div>
-  }
+            <p>
+              Daily streaming records will appear here after the collection
+              system has recorded them.
+            </p>
+          </div>
+        }
 
-</section>
+      </section>
 
       <section class="metadata-panel">
 
@@ -249,7 +245,7 @@
 
       <footer class="track-footer">
         <strong>ADÉLA SPOTIFY STATISTICS</strong>
-        <span>Independent fan-made project · Not affiliated with Spotify</span>
+        <span>Independent fan-made project · Twitter @SpotifyAdelka. Not affiliated with Spotify</span>
       </footer>
 
     </main>
