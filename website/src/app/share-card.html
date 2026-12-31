@@ -1,0 +1,152 @@
+
+<div class="share-page">
+
+  <header class="share-topbar">
+    <a routerLink="/" class="back-link">
+      ← Back to overview
+    </a>
+
+    <span>ADÉLA SPOTIFY STATISTICS</span>
+  </header>
+
+  @if (loading) {
+    <div class="share-message">
+      <div class="loading-spinner"></div>
+      Preparing your share card...
+    </div>
+  } @else if (error) {
+    <div class="share-message error">
+      {{ error }}
+      <a routerLink="/">Return to overview</a>
+    </div>
+  } @else if (track) {
+
+    <main class="share-content">
+
+      <div class="share-heading">
+        <span class="eyebrow">SOCIAL MEDIA GRAPHICS</span>
+        <h1>Create your share card</h1>
+        <p>
+          A personalised ADÉLA Spotify graphic, automatically styled
+          around the song's artwork.
+        </p>
+      </div>
+
+      <section class="share-controls">
+
+        <div class="song-selection">
+          <img
+            [src]="track.artwork"
+            [alt]="track.album"
+          />
+
+          <div>
+            <strong>{{ track.name }}</strong>
+            <span>{{ track.album }}</span>
+          </div>
+        </div>
+
+        <div class="date-control">
+          <label for="share-date">Select a date</label>
+
+          <select
+            id="share-date"
+            [ngModel]="selectedDate"
+            (ngModelChange)="onDateChange($event)"
+          >
+            @for (day of historyDays; track day.date) {
+              <option [value]="day.date">
+                {{ formatDate(day.date) }}
+              </option>
+            }
+          </select>
+        </div>
+
+      </section>
+
+      <section class="preview-section">
+
+        <div class="preview-heading">
+          <div>
+            <span class="eyebrow">YOUR GRAPHIC</span>
+            <h2>Share card preview</h2>
+          </div>
+
+          <span class="preview-size">1200 × 675 PX</span>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas
+            #shareCanvas
+            width="1200"
+            height="675"
+          ></canvas>
+        </div>
+
+        <div class="palette-preview">
+          <span>Artwork palette</span>
+
+          <div class="palette-colors">
+            <span [style.background]="palette.background"></span>
+            <span [style.background]="palette.accent"></span>
+            <span [style.background]="palette.text"></span>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="selected-stats">
+
+        <div>
+          <span>DAILY STREAMS</span>
+          <strong>
+            {{ formatNumber(selectedDay?.streams || 0) }}
+          </strong>
+        </div>
+
+        <div>
+          <span>DAILY CHANGE</span>
+          <strong>
+            @if (selectedChange !== null) {
+              {{ selectedChange > 0 ? '+' : '' }}{{ selectedChange.toFixed(2) }}%
+            } @else {
+              —
+            }
+          </strong>
+        </div>
+
+        <div>
+          <span>DATE</span>
+          <strong>{{ formatDate(selectedDate) }}</strong>
+        </div>
+
+      </section>
+
+      <div class="share-actions">
+        <button
+          class="download-button"
+          type="button"
+          (click)="downloadCard()"
+          [disabled]="rendering"
+        >
+          <span>↓</span>
+          Download PNG
+        </button>
+
+        <a
+          class="back-track-button"
+          [routerLink]="['/track', track.id]"
+        >
+          Back to song statistics
+        </a>
+      </div>
+
+      <footer class="share-footer">
+        ADÉLA SPOTIFY STATISTICS · @SpotifyAdelka
+      </footer>
+
+    </main>
+
+  }
+
+</div>

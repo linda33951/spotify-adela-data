@@ -1,11 +1,17 @@
+
 import { Routes } from '@angular/router';
 import { TrackPage } from './track-page';
 import { AlbumsPage } from './albums-page';
+import { ShareCard } from './share-card';
 
 export const routes: Routes = [
   {
     path: 'track/:id',
     component: TrackPage
+  },
+  {
+    path: 'share-card/:id',
+    component: ShareCard
   },
   {
     path: 'albums',
