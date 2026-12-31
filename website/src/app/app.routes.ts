@@ -4,6 +4,7 @@ import { TrackPage } from './track-page';
 import { TracksPage } from './tracks-page';
 import { AlbumsPage } from './albums-page';
 import { ShareCard } from './share-card';
+import { AudiencePage } from './audience-page';
 
 export const routes: Routes = [
   {
@@ -25,6 +26,10 @@ export const routes: Routes = [
   {
     path: 'albums',
     component: AlbumsPage
+  },
+  {
+    path: 'audience',
+    component: AudiencePage
   },
   {
     path: '**',

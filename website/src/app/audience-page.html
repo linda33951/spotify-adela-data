@@ -1,0 +1,181 @@
+
+<div class="audience-page">
+
+  <header class="audience-topbar">
+    <a routerLink="/" class="back-link">
+      <span>←</span>
+      Back to overview
+    </a>
+
+    <div class="topbar-status">
+      <span class="live-dot"></span>
+      Spotify audience data
+    </div>
+  </header>
+
+  <main class="audience-main">
+
+    <section class="audience-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">THE PEOPLE BEHIND THE NUMBERS</span>
+        <h1>ADÉLA's <span>Audience</span> ♡</h1>
+        <p>A closer look at the people listening, following and supporting ADÉLA around the world.</p>
+
+        <div class="hero-date" *ngIf="audience">
+          <span>◷</span>
+          Statistics from {{ formatDate(audience.date) }}
+        </div>
+      </div>
+
+      <div class="hero-decoration">
+        <span>ADÉLA</span>
+        <strong>♡</strong>
+        <small>LISTENERS<br>AROUND THE WORLD</small>
+      </div>
+    </section>
+
+    <div *ngIf="loading" class="status-message">
+      <span class="loading-heart">♡</span>
+      Loading audience statistics...
+    </div>
+
+    <div *ngIf="!loading && error" class="error-message">
+      {{ error }}
+    </div>
+
+    <ng-container *ngIf="!loading && audience">
+
+      <section class="audience-stats">
+
+        <article class="audience-card featured">
+          <div class="card-top">
+            <span class="card-icon">♡</span>
+            <span class="card-label">MONTHLY LISTENERS</span>
+          </div>
+
+          <strong class="card-value">
+            {{ formatNumber(audience.monthlyListeners) }}
+          </strong>
+
+          <span
+            class="card-change"
+            [class.positive]="(monthlyListenersChange ?? 0) > 0"
+            [class.negative]="(monthlyListenersChange ?? 0) < 0">
+            {{ formatChange(monthlyListenersChange) }}
+          </span>
+
+          <span class="card-note">People listening to ADÉLA on Spotify</span>
+        </article>
+
+        <article class="audience-card">
+          <div class="card-top">
+            <span class="card-icon">✧</span>
+            <span class="card-label">SPOTIFY FOLLOWERS</span>
+          </div>
+
+          <strong class="card-value">
+            {{ formatNumber(audience.followers) }}
+          </strong>
+
+          <span
+            class="card-change"
+            [class.positive]="(followersChange ?? 0) > 0"
+            [class.negative]="(followersChange ?? 0) < 0">
+            {{ formatChange(followersChange) }}
+          </span>
+
+          <span class="card-note">People following ADÉLA's artist profile</span>
+        </article>
+
+        <article class="audience-card ranking-card">
+          <div class="card-top">
+            <span class="card-icon">♛</span>
+            <span class="card-label">WORLDWIDE ARTIST RANK</span>
+          </div>
+
+          <strong class="card-value">
+            #{{ formatNumber(audience.worldRank) }}
+          </strong>
+
+          <span class="rank-label">Spotify global ranking</span>
+          <span class="card-note">Worldwide artist position</span>
+        </article>
+
+      </section>
+
+      <section class="cities-panel">
+
+        <div class="cities-heading">
+          <div>
+            <span class="eyebrow">AROUND THE WORLD</span>
+            <h2>Where listeners are <span>♡</span></h2>
+            <p>The cities with the largest ADÉLA audiences.</p>
+          </div>
+
+          <div class="cities-decoration">✈</div>
+        </div>
+
+        <div
+          class="city-list"
+          *ngIf="audience.topCities?.length; else noCities">
+
+          <div
+            class="city-row"
+            *ngFor="let city of audience.topCities; let i = index">
+
+            <span class="city-rank">
+              {{ (i + 1).toString().padStart(2, '0') }}
+            </span>
+
+            <div class="city-info">
+              <strong>{{ city.city }}</strong>
+              <span>{{ city.country }}</span>
+            </div>
+
+            <div class="city-listener-info">
+              <strong>{{ formatNumber(city.numberOfListeners) }}</strong>
+              <span>listeners</span>
+            </div>
+
+            <div class="city-bar">
+              <span
+                [style.width.%]="audience.topCities[0].numberOfListeners > 0
+                  ? (city.numberOfListeners / audience.topCities[0].numberOfListeners) * 100
+                  : 0">
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <ng-template #noCities>
+          <div class="empty-cities">
+            City statistics are not available yet.
+          </div>
+        </ng-template>
+
+      </section>
+
+      <section class="audience-footer-card">
+        <div class="footer-heart">♡</div>
+        <div>
+          <span class="eyebrow">A GLOBAL COMMUNITY</span>
+          <h3>Every listener counts.</h3>
+          <p>Celebrating the people around the world who make ADÉLA's Spotify journey possible.</p>
+        </div>
+      </section>
+
+      <div class="last-updated">
+        Last updated: {{ formatUpdatedAt(audience.updatedAt) }}
+      </div>
+
+    </ng-container>
+
+    <footer class="page-footer">
+      <span>ADÉLA SPOTIFY STATISTICS</span>
+      <span>Unofficial fan-made project · Not affiliated with Spotify or ADÉLA</span>
+    </footer>
+
+  </main>
+</div>
