@@ -1,8 +1,8 @@
 {
   "playlistId": "0ETJiN8RMU2IlzagKEwgt7",
-  "updatedAt": "2026-12-30T23:45:16.045Z",
-  "totalCount": 29,
-  "uniqueTrackCount": 29,
+  "updatedAt": "2026-12-31T18:36:08.611Z",
+  "totalCount": 30,
+  "uniqueTrackCount": 30,
   "tracks": [
     {
       "id": "1UymCJrYWtsFFg70YUvh6K",
@@ -351,6 +351,18 @@
       "albumUrl": "https://open.spotify.com/album/6V4OIUUSIuf6Hfx9lbYVMG",
       "artwork": "https://i.scdn.co/image/ab67616d0000b273be9663dcdc0cb44d16535dca",
       "playcount": 8558008
+    },
+    {
+      "id": "3y6bEMrr1mSIR10J8fiOVl",
+      "uri": "spotify:track:3y6bEMrr1mSIR10J8fiOVl",
+      "url": "https://open.spotify.com/track/3y6bEMrr1mSIR10J8fiOVl",
+      "name": "Nasty Dirty Gross",
+      "artist": "ADÉLA",
+      "album": "Nasty Dirty Gross",
+      "albumUri": "spotify:album:1QSz7FKDJyq8OCZSi5nmhT",
+      "albumUrl": "https://open.spotify.com/album/1QSz7FKDJyq8OCZSi5nmhT",
+      "artwork": "https://i.scdn.co/image/ab67616d0000b273fedd4307c42a201e49039cd1",
+      "playcount": 0
     }
   ]
 }
