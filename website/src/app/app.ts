@@ -139,8 +139,8 @@ export class App implements OnInit {
   }
 
   private updatePage(): void {
-    this.isTrackPage = this.router.url.startsWith('/track/');
-  }
+  this.isTrackPage = this.router.url !== '/';
+}
 
   ngOnInit(): void {
     this.loadPlaylist();
