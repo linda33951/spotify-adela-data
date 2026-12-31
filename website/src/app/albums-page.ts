@@ -1,4 +1,11 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -49,11 +56,15 @@ export class AlbumsPage implements OnInit, OnDestroy {
 
   private routeSubscription?: Subscription;
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.routeSubscription = this.route.paramMap.subscribe(params => {
       this.selectedAlbumId = params.get('id') || '';
+      this.cdr.detectChanges();
     });
 
     this.loadAlbums();
@@ -64,22 +75,30 @@ export class AlbumsPage implements OnInit, OnDestroy {
   }
 
   async loadAlbums(): Promise<void> {
+    this.loading = true;
+    this.error = '';
+
     try {
       const response = await fetch(
-  new URL('data/playlist.json', document.baseURI)
-);
+        new URL('data/playlist.json', document.baseURI),
+        { cache: 'no-store' }
+      );
 
       if (!response.ok) {
-        throw new Error('Unable to load album data.');
+        throw new Error(`Playlist request failed: ${response.status}`);
       }
 
       const data: PlaylistData = await response.json();
+
+      if (!Array.isArray(data.tracks)) {
+        throw new Error('The playlist data does not contain a valid track list.');
+      }
 
       this.updatedAt = data.updatedAt || '';
 
       const groupedAlbums = new Map<string, SpotifyAlbum>();
 
-      for (const track of data.tracks || []) {
+      for (const track of data.tracks) {
         const albumId = this.getAlbumId(track);
 
         if (!albumId) {
@@ -113,12 +132,16 @@ export class AlbumsPage implements OnInit, OnDestroy {
       this.albums = Array.from(groupedAlbums.values())
         .sort((a, b) => b.totalStreams - a.totalStreams);
 
-      this.loading = false;
-
     } catch (err) {
       console.error('Album loading error:', err);
-      this.error = 'Something went wrong while loading the albums. Please try again later.';
+
+      this.error = err instanceof Error
+        ? err.message
+        : 'Something went wrong while loading the albums.';
+
+    } finally {
       this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -180,7 +203,7 @@ export class AlbumsPage implements OnInit, OnDestroy {
     return this.rankedTracks.findIndex(item => item.id === track.id) + 1;
   }
 
-    getTotalStreams(): number {
+  getTotalStreams(): number {
     return this.albums.reduce(
       (total, album) => total + album.totalStreams,
       0
@@ -193,5 +216,4 @@ export class AlbumsPage implements OnInit, OnDestroy {
       0
     );
   }
-
 }

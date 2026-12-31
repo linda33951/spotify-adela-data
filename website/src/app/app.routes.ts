@@ -14,6 +14,10 @@ export const routes: Routes = [
     component: ShareCard
   },
   {
+    path: 'albums/:id',
+    component: AlbumsPage
+  },
+  {
     path: 'albums',
     component: AlbumsPage
   },
