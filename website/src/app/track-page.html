@@ -15,7 +15,10 @@
       Loading track information...
     </div>
   } @else if (error) {
-    <div class="message error">{{ error }}</div>
+    <div class="message error">
+      {{ error }}
+      <a routerLink="/">Return to overview</a>
+    </div>
   } @else if (track) {
 
     <main class="track-content">
@@ -146,13 +149,10 @@
           <span class="coming-soon">DAILY DATA</span>
         </div>
 
-        @if (biggestDayLoading) {
-          <div class="history-empty">
-            Loading streaming history...
-          </div>
-        } @else if (historyDays.length > 0) {
+        @if (historyDays.length > 0) {
 
           <div class="history-summary">
+
             <div class="history-summary-card">
               <span>LATEST RECORDED DAY</span>
               <strong>{{ formatDayDate(historyDays[0].date) }}</strong>
@@ -169,6 +169,7 @@
                 {{ formatPercent(historyDays[0].changePercent) }}
               </strong>
             </div>
+
           </div>
 
           <div class="history-table-wrapper">
@@ -203,16 +204,16 @@
           </p>
 
         } @else {
+
           <div class="history-empty">
             <div class="history-decoration">↗</div>
-
             <h3>No daily history available yet.</h3>
-
             <p>
               Daily streaming records will appear here after the collection
               system has recorded them.
             </p>
           </div>
+
         }
 
       </section>
@@ -245,10 +246,21 @@
 
       <footer class="track-footer">
         <strong>ADÉLA SPOTIFY STATISTICS</strong>
-        <span>Independent fan-made project · Twitter @SpotifyAdelka. Not affiliated with Spotify</span>
+        <span>
+          Independent fan-made project · Twitter @SpotifyAdelka.
+          Not affiliated with Spotify
+        </span>
       </footer>
 
     </main>
+
+  } @else {
+
+    <div class="message error">
+      Track not found. Please check the track ID or return to the overview.
+      <a routerLink="/">Return to overview</a>
+    </div>
+
   }
 
 </div>

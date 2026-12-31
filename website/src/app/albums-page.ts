@@ -65,7 +65,9 @@ export class AlbumsPage implements OnInit, OnDestroy {
 
   async loadAlbums(): Promise<void> {
     try {
-      const response = await fetch('/data/playlist.json');
+      const response = await fetch(
+  new URL('data/playlist.json', document.baseURI)
+);
 
       if (!response.ok) {
         throw new Error('Unable to load album data.');
@@ -191,5 +193,5 @@ export class AlbumsPage implements OnInit, OnDestroy {
       0
     );
   }
-  
+
 }

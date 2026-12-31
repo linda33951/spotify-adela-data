@@ -1,6 +1,7 @@
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 interface SpotifyTrack {
   id: string;
@@ -16,55 +17,47 @@ interface SpotifyTrack {
 }
 
 interface PlaylistData {
-  tracks: SpotifyTrack[];
   updatedAt: string;
+  tracks: SpotifyTrack[];
 }
 
 interface HistoricalDay {
   date: string;
   streams: number | null;
-  changePercent?: number | null;
+}
+
+interface HistoricalTrack {
+  trackId: string;
+  trackName?: string;
+  dailyStreams: HistoricalDay[];
+}
+
+interface HistoricalData {
+  tracks: HistoricalTrack[];
+}
+
+interface BiggestDay {
+  streams: number;
+  date: string | null;
+}
+
+interface BiggestTrack {
+  streams?: number;
+  biggestDay?: number;
+  date?: string | null;
+  biggestDate?: string | null;
+  [key: string]: unknown;
+}
+
+interface BiggestData {
+  updatedAt?: string;
+  tracks: Record<string, BiggestTrack>;
 }
 
 interface DisplayHistoryDay {
   date: string;
   streams: number;
-  changePercent?: number | null;
-}
-
-interface HistoricalTrack {
-  trackId: string;
-  trackName: string;
-  dailyStreams: HistoricalDay[];
-  allTimePeak?: number;
-}
-
-interface HistoricalData {
-  source?: string;
-  dailyStreamsYear?: number;
-  dateRange?: {
-    start: string;
-    end: string;
-  };
-  trackCount?: number;
-  daysPerTrack?: number;
-  tracks: HistoricalTrack[];
-}
-
-interface BiggestDay {
-  date: string | null;
-  streams: number;
-}
-
-interface BiggestTrack {
-  trackName: string;
-  streams: number;
-  date?: string | null;
-}
-
-interface BiggestData {
-  updatedAt: string;
-  tracks: Record<string, BiggestTrack>;
+  changePercent: number | null;
 }
 
 @Component({
@@ -74,17 +67,20 @@ interface BiggestData {
   templateUrl: './track-page.html',
   styleUrl: './track-page.scss'
 })
-export class TrackPage implements OnInit {
-  track?: SpotifyTrack;
+export class TrackPage implements OnInit, OnDestroy {
+
+  track: SpotifyTrack | null = null;
+
   loading = true;
   error = '';
   updatedAt = '';
 
   biggestDay: BiggestDay | null = null;
-  biggestDayLoading = false;
+  biggestDayLoading = true;
 
   historyDays: DisplayHistoryDay[] = [];
-  historyLoading = false;
+
+  private routeSubscription?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
@@ -92,29 +88,30 @@ export class TrackPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
+    this.routeSubscription = this.route.paramMap.subscribe(params => {
       const id = params.get('id');
 
-      if (!id) {
-        this.error = 'No track was specified.';
+      if (id) {
+        this.loadTrack(id);
+      } else {
         this.loading = false;
-        this.cdr.markForCheck();
-        return;
+        this.error = 'No track ID was provided.';
+        this.cdr.detectChanges();
       }
-
-      this.loadTrack(id);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSubscription?.unsubscribe();
   }
 
   async loadTrack(id: string): Promise<void> {
     this.loading = true;
     this.error = '';
-    this.track = undefined;
+    this.track = null;
     this.biggestDay = null;
-    this.historyDays = [];
     this.biggestDayLoading = true;
-    this.historyLoading = true;
-    this.cdr.markForCheck();
+    this.historyDays = [];
 
     try {
       const response = await fetch(
@@ -122,175 +119,240 @@ export class TrackPage implements OnInit {
       );
 
       if (!response.ok) {
-        throw new Error(
-          `Could not load playlist data: ${response.status}`
-        );
+        throw new Error(`Playlist request failed: ${response.status}`);
       }
 
       const data: PlaylistData = await response.json();
 
-      this.track = data.tracks.find(item => item.id === id);
-      this.updatedAt = data.updatedAt;
+      this.updatedAt = data.updatedAt || '';
 
-      if (!this.track) {
-        this.error = 'This track could not be found in the collected playlist.';
-      } else {
-        await this.loadBiggestDay(id);
+      const foundTrack = (data.tracks || []).find(item => item.id === id);
+
+      if (!foundTrack) {
+        this.error = 'Track not found in the Spotify collection.';
+        return;
       }
 
-      console.log('Track loaded:', this.track?.name ?? 'Not found');
+      this.track = foundTrack;
 
-    } catch (error) {
-      console.error('Track loading failed:', error);
-      this.error = 'Unable to load track information.';
+      await Promise.all([
+        this.loadBiggestDay(id),
+        this.loadHistory(id)
+      ]);
+
+    } catch (err) {
+      console.error('Track loading error:', err);
+      this.error = 'Unable to load this track. Please try again later.';
     } finally {
       this.loading = false;
-      this.biggestDayLoading = false;
-      this.historyLoading = false;
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
     }
   }
 
-  async loadBiggestDay(trackId: string): Promise<void> {
+  async loadBiggestDay(id: string): Promise<void> {
     this.biggestDayLoading = true;
-    this.historyLoading = true;
-    this.biggestDay = null;
-    this.historyDays = [];
 
     try {
-      // Load the saved all-time peak.
-      const biggestResponse = await fetch(
+      const response = await fetch(
         new URL('data/biggest.json', document.baseURI)
       );
 
-      if (biggestResponse.ok) {
-        const biggestData: BiggestData = await biggestResponse.json();
-        const savedPeak = biggestData.tracks?.[trackId];
+      if (response.ok) {
+        const data: BiggestData = await response.json();
+        const saved = data.tracks?.[id];
 
-        if (savedPeak && typeof savedPeak.streams === 'number') {
-          this.biggestDay = {
-            streams: savedPeak.streams,
-            date: savedPeak.date ?? null
-          };
+        if (saved) {
+          const streams = Number(
+            saved.streams ?? saved.biggestDay ?? 0
+          );
+
+          if (streams > 0) {
+            this.biggestDay = {
+              streams,
+              date: saved.date ?? saved.biggestDate ?? null
+            };
+          }
         }
-
-        console.log('Saved peak:', savedPeak);
       }
+    } catch (err) {
+      console.warn('Could not load biggest-day data:', err);
+    }
 
-      // Load historical daily streams.
-      const historicalResponse = await fetch(
+    // Check daily history too, in case it contains a higher peak.
+    try {
+      const response = await fetch(
         new URL('data/historical.json', document.baseURI)
       );
 
-      if (!historicalResponse.ok) {
-        throw new Error(
-          `Could not load historical.json: ${historicalResponse.status}`
+      if (response.ok) {
+        const data: HistoricalData = await response.json();
+        const historicalTrack = (data.tracks || []).find(
+          item => item.trackId === id
         );
+
+        if (historicalTrack) {
+          for (const day of historicalTrack.dailyStreams || []) {
+            const streams = Number(day.streams) || 0;
+
+            if (
+              streams > 0 &&
+              (!this.biggestDay || streams > this.biggestDay.streams)
+            ) {
+              this.biggestDay = {
+                streams,
+                date: day.date || null
+              };
+            }
+          }
+        }
       }
+    } catch (err) {
+      console.warn('Could not check historical peak:', err);
+    }
 
-      const historicalData: HistoricalData =
-        await historicalResponse.json();
+    this.biggestDayLoading = false;
+    this.cdr.detectChanges();
+  }
 
-      const historicalTrack = historicalData.tracks?.find(
-        (item: HistoricalTrack) => item.trackId === trackId
+  async loadHistory(id: string): Promise<void> {
+    try {
+      const response = await fetch(
+        new URL('data/historical.json', document.baseURI)
       );
 
-      const recordedDays: DisplayHistoryDay[] =
-        (historicalTrack?.dailyStreams ?? [])
-          .filter(
-            (day: HistoricalDay): day is HistoricalDay & { streams: number } =>
-              typeof day.streams === 'number'
-          )
-          .map((day: HistoricalDay) => ({
-            date: day.date,
-            streams: day.streams as number,
-            changePercent: day.changePercent ?? null
-          }))
-          .sort((a, b) => b.date.localeCompare(a.date));
-
-      // Show the latest 30 recorded days.
-      this.historyDays = recordedDays.slice(0, 30);
-
-      // Find the highest daily value in historical data.
-      const historicalPeak = [...recordedDays]
-        .sort((a, b) => b.streams - a.streams)[0];
-
-      if (
-        historicalPeak &&
-        (!this.biggestDay ||
-          historicalPeak.streams > this.biggestDay.streams)
-      ) {
-        this.biggestDay = {
-          streams: historicalPeak.streams,
-          date: historicalPeak.date
-        };
+      if (!response.ok) {
+        return;
       }
 
-      console.log('Historical days:', this.historyDays.length);
-      console.log('Final peak displayed:', this.biggestDay);
+      const data: HistoricalData = await response.json();
 
-    } catch (error) {
-      console.error('Historical data loading failed:', error);
-    } finally {
-      this.biggestDayLoading = false;
-      this.historyLoading = false;
-      this.cdr.markForCheck();
+      const historicalTrack = (data.tracks || []).find(
+        item => item.trackId === id
+      );
+
+      if (!historicalTrack) {
+        return;
+      }
+
+      const validDays = (historicalTrack.dailyStreams || [])
+        .filter(
+          (day): day is HistoricalDay & { streams: number } =>
+            day.streams !== null &&
+            day.streams !== undefined &&
+            Number.isFinite(Number(day.streams))
+        )
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      this.historyDays = validDays
+        .slice(0, 30)
+        .map((day, index) => {
+          const previousDay = validDays.find(
+            item => item.date === this.getPreviousDate(day.date)
+          );
+
+          let changePercent: number | null = null;
+
+          if (previousDay && previousDay.streams > 0) {
+            changePercent =
+              ((day.streams - previousDay.streams) /
+                previousDay.streams) * 100;
+          }
+
+          return {
+            date: day.date,
+            streams: Number(day.streams),
+            changePercent
+          };
+        });
+
+    } catch (err) {
+      console.warn('Could not load streaming history:', err);
     }
+
+    this.cdr.detectChanges();
   }
 
-  formatNumber(value: number): string {
-    return new Intl.NumberFormat('en-US').format(value);
+  private getPreviousDate(date: string): string {
+    const previous = new Date(`${date}T12:00:00`);
+    previous.setDate(previous.getDate() - 1);
+
+    const year = previous.getFullYear();
+    const month = String(previous.getMonth() + 1).padStart(2, '0');
+    const day = String(previous.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
   }
 
-  formatCompact(value: number): string {
+  formatNumber(value: number | null | undefined): string {
+    return new Intl.NumberFormat('en-US').format(Number(value) || 0);
+  }
+
+  formatCompact(value: number | null | undefined): string {
     return new Intl.NumberFormat('en-US', {
       notation: 'compact',
       maximumFractionDigits: 2
-    }).format(value);
+    }).format(Number(value) || 0);
   }
 
   formatDate(value: string): string {
-    if (!value) return 'Not available';
+    if (!value) {
+      return 'Unavailable';
+    }
 
-    return new Date(value).toLocaleString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return 'Unavailable';
+    }
+
+    return date.toLocaleString('en-US', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
     });
   }
 
   formatDayDate(value: string): string {
-    if (!value) return 'Not available';
+    if (!value) {
+      return 'Unavailable';
+    }
 
-    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(`${value}T12:00:00`);
 
-    return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-      day: '2-digit',
+    if (isNaN(date.getTime())) {
+      return value;
+    }
+
+    return date.toLocaleDateString('en-US', {
+      day: 'numeric',
       month: 'short',
       year: 'numeric'
     });
   }
 
-  formatPercent(value: number | null | undefined): string {
-    if (value === null || value === undefined) {
+  formatPercent(value: number | null): string {
+    if (value === null || !Number.isFinite(value)) {
       return '—';
     }
 
     const sign = value > 0 ? '+' : '';
 
-    return `${sign}${value.toFixed(1)}%`;
+    return `${sign}${value.toFixed(2)}%`;
   }
 
-  percentClass(value: number | null | undefined): string {
-    if (value === null || value === undefined) {
-      return 'neutral';
+  percentClass(value: number | null): string {
+    if (value === null || !Number.isFinite(value)) {
+      return 'percent-neutral';
     }
 
-    if (value > 0) return 'positive';
-    if (value < 0) return 'negative';
+    if (value > 0) {
+      return 'percent-positive';
+    }
 
-    return 'neutral';
+    if (value < 0) {
+      return 'percent-negative';
+    }
+
+    return 'percent-neutral';
   }
 }
