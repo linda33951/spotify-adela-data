@@ -38,6 +38,9 @@ jobs:
       - name: Build website
         working-directory: website
         run: npm run build
+        
+        - name: Add GitHub Pages routing fallback
+        run: cp website/dist/website/browser/index.html website/dist/website/browser/404.html
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
