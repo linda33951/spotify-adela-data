@@ -1,0 +1,201 @@
+
+<div class="tracks-page">
+
+  <header class="tracks-topbar">
+    <a routerLink="/" class="back-link">
+      <span>←</span>
+      Back to overview
+    </a>
+
+    <span class="topbar-label">ADÉLA SPOTIFY STATISTICS</span>
+  </header>
+
+  <main class="tracks-content">
+
+    @if (loading) {
+      <div class="page-message">
+        <div class="loading-spinner"></div>
+        Loading tracks...
+      </div>
+    } @else if (error) {
+      <div class="page-message error">
+        <h2>Unable to load tracks</h2>
+        <p>{{ error }}</p>
+        <a routerLink="/" class="back-button">Back to overview</a>
+      </div>
+    } @else {
+
+      <section class="tracks-hero">
+
+        <div class="hero-decoration">♫</div>
+
+        <span class="eyebrow">THE COMPLETE MUSIC COLLECTION</span>
+
+        <h1>ADÉLA's <span>Tracks</span></h1>
+
+        <p>
+          Every song, every stream. Explore ADÉLA's Spotify track collection.
+        </p>
+
+        <div class="hero-flourish">
+          <span></span>
+          ♡
+          <span></span>
+        </div>
+
+      </section>
+
+      <section class="tracks-overview">
+
+        <article class="overview-card">
+          <div class="overview-icon">♫</div>
+          <div>
+            <strong>{{ formatNumber(tracks.length) }}</strong>
+            <span>Tracks collected</span>
+          </div>
+        </article>
+
+        <article class="overview-card">
+          <div class="overview-icon">✧</div>
+          <div>
+            <strong>{{ formatCompact(totalStreams) }}</strong>
+            <span>Combined streams</span>
+          </div>
+        </article>
+
+        <article class="overview-card">
+          <div class="overview-icon">▤</div>
+          <div>
+            <strong>{{ formatNumber(totalAlbums) }}</strong>
+            <span>Albums represented</span>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="track-collection">
+
+        <div class="collection-heading">
+          <div>
+            <span class="eyebrow">SPOTIFY PERFORMANCE</span>
+            <h2>All tracks</h2>
+            <p>
+              Songs ranked by their total Spotify streams, from highest to lowest.
+            </p>
+          </div>
+
+          <span class="collection-count">
+            {{ filteredTracks.length }} SONGS
+          </span>
+        </div>
+
+        <div class="search-wrapper">
+          <span class="search-icon">⌕</span>
+
+          <input
+            type="text"
+            placeholder="Search songs, albums or artists..."
+            [(ngModel)]="searchTerm"
+          >
+
+          @if (searchTerm) {
+            <button
+              type="button"
+              class="clear-search"
+              (click)="searchTerm = ''"
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          }
+        </div>
+
+        @if (filteredTracks.length > 0) {
+
+          <div class="track-table-wrapper">
+
+            <table class="track-table">
+              <thead>
+                <tr>
+                  <th class="rank-column">#</th>
+                  <th>TRACK</th>
+                  <th>ALBUM</th>
+                  <th class="streams-column">TOTAL STREAMS</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (track of filteredTracks; track track.id; let i = $index) {
+                  <tr
+                    class="track-row"
+                    [routerLink]="['/track', track.id]"
+                  >
+
+                    <td class="rank-column">
+                      <span class="track-rank" [class.top-three]="i < 3">
+                        {{ i + 1 }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div class="track-cell">
+                        @if (track.artwork) {
+                          <img
+                            [src]="track.artwork"
+                            [alt]="track.album + ' artwork'"
+                            loading="lazy"
+                          >
+                        } @else {
+                          <div class="track-placeholder">♫</div>
+                        }
+
+                        <div class="track-info">
+                          <strong>{{ track.name }}</strong>
+                          <span>{{ track.artist }}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td class="album-name">
+                      {{ track.album }}
+                    </td>
+
+                    <td class="streams-column stream-count">
+                      {{ formatNumber(track.playcount) }}
+                    </td>
+
+                    <td class="open-column">
+                      <span class="open-icon">↗</span>
+                    </td>
+
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+          </div>
+
+        } @else {
+
+          <div class="empty-tracks">
+            <span>♡</span>
+            <h3>No tracks found</h3>
+            <p>Try searching for another song or album.</p>
+          </div>
+
+        }
+
+      </section>
+
+      <footer class="tracks-footer">
+        <strong>ADÉLA SPOTIFY STATISTICS</strong>
+        <span>Independent fan-made project · Not affiliated with Spotify</span>
+        <span>Last collected: {{ formatDate(updatedAt) }}</span>
+      </footer>
+
+    }
+
+  </main>
+
+</div>
