@@ -52,17 +52,15 @@ function getArgentinaDate(): string {
   }).format(new Date());
 }
 
-function calculateChange(
+function calculateDifference(
   current: number,
   previous: number | undefined
 ): number | null {
-  if (previous === undefined || previous <= 0) {
+  if (previous === undefined || previous === null) {
     return null;
   }
 
-  return Number(
-    (((current - previous) / previous) * 100).toFixed(2)
-  );
+  return current - previous;
 }
 
 async function main() {
@@ -83,7 +81,6 @@ async function main() {
 
     console.log("Opening ADÉLA's Spotify artist page...");
 
-    // Listen for Spotify's artist overview request.
     const audienceResponsePromise = page.waitForResponse(
       response => {
         if (
@@ -137,8 +134,6 @@ async function main() {
     const date = getArgentinaDate();
     const updatedAt = new Date().toISOString();
 
-    const topCities = stats.topCities?.items || [];
-
     const audienceData = {
       artistId: ARTIST_ID,
       updatedAt,
@@ -146,7 +141,7 @@ async function main() {
       monthlyListeners: stats.monthlyListeners,
       followers: stats.followers,
       worldRank: stats.worldRank ?? null,
-      topCities
+      topCities: stats.topCities?.items || []
     };
 
     console.log("\nAudience data retrieved:");
@@ -159,7 +154,6 @@ async function main() {
       stats.followers.toLocaleString("en-US")
     );
     console.log("World rank:", stats.worldRank);
-    console.log("Top cities:", topCities.length);
 
     await fs.mkdir(
       path.dirname(AUDIENCE_FILE),
@@ -172,7 +166,6 @@ async function main() {
       "utf8"
     );
 
-    // Load existing audience history.
     let history: AudienceHistory = {
       artistId: ARTIST_ID,
       records: []
@@ -196,7 +189,8 @@ async function main() {
       console.log("No previous audience history found.");
     }
 
-    // Find the latest record from an earlier date.
+    // Compare against the most recent earlier recorded date.
+    // Missing calendar days do not prevent the comparison.
     const previousRecord = history.records
       .filter(record => record.date < date)
       .sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -205,11 +199,13 @@ async function main() {
       date,
       monthlyListeners: stats.monthlyListeners,
       followers: stats.followers,
-      monthlyListenersChange: calculateChange(
+
+      monthlyListenersChange: calculateDifference(
         stats.monthlyListeners,
         previousRecord?.monthlyListeners
       ),
-      followersChange: calculateChange(
+
+      followersChange: calculateDifference(
         stats.followers,
         previousRecord?.followers
       )
@@ -236,6 +232,22 @@ async function main() {
       HISTORY_FILE,
       JSON.stringify(history, null, 2) + "\n",
       "utf8"
+    );
+
+    console.log("\nAudience changes:");
+
+    console.log(
+      "Monthly listeners:",
+      newRecord.monthlyListenersChange === null
+        ? "Unavailable"
+        : `${newRecord.monthlyListenersChange > 0 ? "+" : ""}${newRecord.monthlyListenersChange.toLocaleString("en-US")}`
+    );
+
+    console.log(
+      "Followers:",
+      newRecord.followersChange === null
+        ? "Unavailable"
+        : `${newRecord.followersChange > 0 ? "+" : ""}${newRecord.followersChange.toLocaleString("en-US")}`
     );
 
     console.log("\n==================================");

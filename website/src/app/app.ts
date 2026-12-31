@@ -270,6 +270,7 @@ export class App implements OnInit {
       this.followersChange =
         latest.followersChange;
 
+      // Fallback for older history records without stored changes.
       if (records.length >= 2) {
         const previous = records[records.length - 2];
 
@@ -430,7 +431,7 @@ export class App implements OnInit {
 
     const sign = value > 0 ? '+' : '';
 
-    return `${sign}${this.formatNumber(value)} today`;
+    return `${sign}${this.formatNumber(value)} since previous recorded day`;
   }
 
   formatDate(value: string): string {
