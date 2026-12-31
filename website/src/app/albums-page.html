@@ -1,0 +1,317 @@
+<div class="albums-page">
+
+  <header class="albums-topbar">
+    <a routerLink="/" class="back-link">
+      <span>←</span>
+      Back to overview
+    </a>
+
+    <span class="topbar-label">ADÉLA SPOTIFY STATISTICS</span>
+  </header>
+
+  <main class="albums-content">
+
+    @if (loading) {
+      <div class="page-message">
+        <div class="loading-spinner"></div>
+        Loading albums...
+      </div>
+    } @else if (error) {
+      <div class="page-message error">
+        {{ error }}
+      </div>
+    } @else if (selectedAlbumId && !selectedAlbum) {
+      <div class="page-message">
+        <h2>Album not found</h2>
+        <p>We couldn't find this album in the collected data.</p>
+        <a routerLink="/albums" class="back-button">Back to albums</a>
+      </div>
+    } @else if (selectedAlbum) {
+
+      <!-- INDIVIDUAL ALBUM PAGE -->
+
+      <div class="breadcrumb">
+        <a routerLink="/">Overview</a>
+        <span>/</span>
+        <a routerLink="/albums">Albums</a>
+        <span>/</span>
+        <strong>{{ selectedAlbum.name }}</strong>
+      </div>
+
+      <section class="album-detail-hero">
+
+        <div class="detail-artwork">
+          @if (selectedAlbum.artwork) {
+            <img
+              [src]="selectedAlbum.artwork"
+              [alt]="selectedAlbum.name + ' artwork'"
+            />
+          } @else {
+            <div class="artwork-placeholder">♫</div>
+          }
+        </div>
+
+        <div class="detail-info">
+
+          <span class="eyebrow">
+            <span class="pink-dot"></span>
+            ADÉLA ALBUM COLLECTION
+          </span>
+
+          <h1>{{ selectedAlbum.name }}</h1>
+
+          <p class="detail-artist">{{ selectedAlbum.artist }}</p>
+
+          <div class="detail-meta">
+            <span>{{ selectedAlbum.trackCount }} tracks</span>
+            <span class="meta-separator">·</span>
+            <span>Spotify album statistics</span>
+          </div>
+
+          <a
+            class="spotify-button"
+            [href]="selectedAlbum.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ♫ Listen on Spotify
+          </a>
+
+        </div>
+      </section>
+
+      <section class="detail-stats">
+
+        <article class="detail-stat-card featured">
+          <span class="stat-label">TOTAL ALBUM STREAMS</span>
+          <strong>{{ formatCompact(selectedAlbum.totalStreams) }}</strong>
+          <span class="stat-note">Combined streams of collected tracks</span>
+        </article>
+
+        <article class="detail-stat-card">
+          <span class="stat-label">EXACT STREAM COUNT</span>
+          <strong>{{ formatNumber(selectedAlbum.totalStreams) }}</strong>
+          <span class="stat-note">Current collected total</span>
+        </article>
+
+        <article class="detail-stat-card">
+          <span class="stat-label">TRACKS</span>
+          <strong>{{ selectedAlbum.trackCount }}</strong>
+          <span class="stat-note">Tracks in the collected playlist</span>
+        </article>
+
+      </section>
+
+      <section class="album-tracks-panel">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">TRACK PERFORMANCE</span>
+            <h2>Album track ranking</h2>
+            <p>Tracks ranked by their total Spotify streams.</p>
+          </div>
+
+          <span class="ranking-label">MOST STREAMED FIRST</span>
+        </div>
+
+        <div class="album-track-table-wrapper">
+          <table class="album-track-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Track</th>
+                <th>Streams</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (track of rankedTracks; track track.id; let i = $index) {
+                <tr>
+                  <td>
+                    <span class="track-rank" [class.top-three]="i < 3">
+                      {{ i + 1 }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="track-cell">
+                      @if (track.artwork) {
+                        <img [src]="track.artwork" [alt]="track.name" />
+                      }
+
+                      <div class="track-cell-info">
+                        <strong>{{ track.name }}</strong>
+                        <span>{{ track.artist }}</span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="stream-count">
+                    {{ formatNumber(track.playcount) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <a routerLink="/albums" class="return-link">
+        ← Back to all albums
+      </a>
+
+    } @else {
+
+      <!-- ALBUM OVERVIEW PAGE -->
+
+      <section class="albums-heading">
+
+        <div class="heading-decoration">✿</div>
+
+        <span class="eyebrow">
+          THE ADÉLA COLLECTION
+        </span>
+
+        <h1>Albums <span>&</span> Releases</h1>
+
+        <p>
+          Explore ADÉLA's Spotify album collection, ranked by total streams.
+        </p>
+
+        <div class="heading-flourish">
+          <span></span>
+          ♡
+          <span></span>
+        </div>
+
+      </section>
+
+      <section class="album-overview-stats">
+
+        <article class="overview-stat">
+          <span class="overview-stat-icon">♡</span>
+          <div>
+            <strong>{{ albums.length }}</strong>
+            <span>Albums collected</span>
+          </div>
+        </article>
+
+        <article class="overview-stat">
+          <span class="overview-stat-icon">♫</span>
+          <div>
+            <strong>
+              {{ formatCompact(getTotalStreams()) }}
+            </strong>
+            <span>Combined album streams</span>
+          </div>
+        </article>
+
+        <article class="overview-stat">
+          <span class="overview-stat-icon">✧</span>
+          <div>
+            <strong>{{ getTotalTracks() }}</strong>
+            <span>Collected tracks</span>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="album-collection">
+
+        <div class="collection-heading">
+          <div>
+            <span class="eyebrow">STREAMING STATISTICS</span>
+            <h2>Album collection</h2>
+            <p>Choose an album to explore its individual track ranking.</p>
+          </div>
+
+          <span class="collection-count">
+            {{ albums.length }} RELEASES
+          </span>
+        </div>
+
+        @if (albums.length > 0) {
+
+          <div class="album-grid">
+
+            @for (album of albums; track album.id; let i = $index) {
+
+              <a
+                class="album-card"
+                [routerLink]="['/albums', album.id]"
+              >
+
+                <div class="album-artwork-wrapper">
+
+                  @if (album.artwork) {
+                    <img
+                      class="album-artwork"
+                      [src]="album.artwork"
+                      [alt]="album.name + ' artwork'"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <div class="artwork-placeholder">♫</div>
+                  }
+
+                  <span class="album-rank">
+                    #{{ i + 1 }}
+                  </span>
+
+                  <span class="album-open-icon">↗</span>
+
+                </div>
+
+                <div class="album-card-info">
+
+                  <h3>{{ album.name }}</h3>
+
+                  <p class="album-artist">{{ album.artist }}</p>
+
+                  <div class="album-card-divider"></div>
+
+                  <div class="album-card-bottom">
+
+                    <div class="album-streams">
+                      <strong>{{ formatCompact(album.totalStreams) }}</strong>
+                      <span>streams</span>
+                    </div>
+
+                    <span class="album-track-count">
+                      {{ album.trackCount }} tracks
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </a>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <div class="empty-albums">
+            <span>♡</span>
+            <h3>No albums found yet</h3>
+            <p>Albums will appear here once track data is available.</p>
+          </div>
+
+        }
+
+      </section>
+
+      <footer class="albums-footer">
+        <strong>ADÉLA SPOTIFY STATISTICS</strong>
+        <span>Independent fan-made project · Not affiliated with Spotify</span>
+        <span>Last collected: {{ formatDate(updatedAt) }}</span>
+      </footer>
+
+    }
+
+  </main>
+
+</div>
