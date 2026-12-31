@@ -1,39 +1,39 @@
 {
   "artistId": "2qanRMyA5bNuTvz1dK45OP",
-  "updatedAt": "2026-12-31T15:02:50.646Z",
+  "updatedAt": "2026-12-31T20:59:06.307Z",
   "date": "2026-12-31",
-  "monthlyListeners": 41346294,
+  "monthlyListeners": 41370429,
   "followers": 2224301,
   "worldRank": 133,
   "topCities": [
     {
       "city": "Quezon City",
       "country": "PH",
-      "numberOfListeners": 597992,
+      "numberOfListeners": 594238,
       "region": "00"
     },
     {
       "city": "London",
       "country": "GB",
-      "numberOfListeners": 482888,
+      "numberOfListeners": 483313,
       "region": "ENG"
     },
     {
       "city": "Kuala Lumpur",
       "country": "MY",
-      "numberOfListeners": 470486,
+      "numberOfListeners": 470883,
       "region": "14"
     },
     {
       "city": "Sydney",
       "country": "AU",
-      "numberOfListeners": 470247,
+      "numberOfListeners": 468572,
       "region": "NSW"
     },
     {
       "city": "São Paulo",
       "country": "BR",
-      "numberOfListeners": 462312,
+      "numberOfListeners": 462028,
       "region": "SP"
     }
   ]
