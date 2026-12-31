@@ -4,7 +4,7 @@ import { AlbumsPage } from './albums-page';
 
 export const routes: Routes = [
   {
-    path: 'track/:id',
+    path: 'tracks',
     component: TrackPage
   },
   {
