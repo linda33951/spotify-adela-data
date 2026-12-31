@@ -1,9 +1,16 @@
+
 import { chromium, type Request } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 
 const PLAYLIST_ID = "0ETJiN8RMU2IlzagKEwgt7";
-const PLAYLIST_URL = `https://open.spotify.com/playlist/${PLAYLIST_ID}`;
+const ARTIST_ID = "2qanRMyA5bNuTvz1dK45OP";
+
+const PLAYLIST_URL =
+  `https://open.spotify.com/playlist/${PLAYLIST_ID}`;
+
+const ARTIST_URL =
+  `https://open.spotify.com/artist/${ARTIST_ID}`;
 
 const BATCH_SIZE = 50;
 
@@ -26,12 +33,78 @@ type TrackData = {
   playcount: number;
 };
 
-function getSpotifyUrl(uri: string, type: "track" | "album"): string {
+type AudienceStats = {
+  followers: number;
+  monthlyListeners: number;
+  topCities: {
+    city: string;
+    country: string;
+    numberOfListeners: number;
+    region: string;
+  }[];
+  worldRank: number | null;
+};
+
+type AudienceRecord = {
+  date: string;
+  monthlyListeners: number;
+  followers: number;
+  monthlyListenersChange: number | null;
+  followersChange: number | null;
+};
+
+type AudienceHistory = {
+  artistId: string;
+  records: AudienceRecord[];
+};
+
+function getArgentinaDate(): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const year = parts.find(p => p.type === "year")!.value;
+  const month = parts.find(p => p.type === "month")!.value;
+  const day = parts.find(p => p.type === "day")!.value;
+
+  return `${year}-${month}-${day}`;
+}
+
+function readJson<T>(file: string, fallback: T): T {
+  if (!fs.existsSync(file)) return fallback;
+
+  const content = fs.readFileSync(file, "utf8")
+    .replace(/^\uFEFF/, "");
+
+  return JSON.parse(content) as T;
+}
+
+function writeJson(file: string, data: unknown) {
+  fs.mkdirSync(path.dirname(file), {
+    recursive: true
+  });
+
+  fs.writeFileSync(
+    file,
+    JSON.stringify(data, null, 2),
+    "utf8"
+  );
+}
+
+function getSpotifyUrl(
+  uri: string,
+  type: "track" | "album"
+): string {
   const id = uri.match(
     new RegExp(`spotify:${type}:([a-zA-Z0-9]+)`)
   )?.[1];
 
-  return id ? `https://open.spotify.com/${type}/${id}` : "";
+  return id
+    ? `https://open.spotify.com/${type}/${id}`
+    : "";
 }
 
 function getTrackId(track: any): string {
@@ -47,9 +120,7 @@ function getTrackId(track: any): string {
 function getTrackData(item: any): TrackData | null {
   const track = item?.itemV2?.data;
 
-  if (!track) {
-    return null;
-  }
+  if (!track) return null;
 
   const albumData =
     track.albumOfTrack ||
@@ -65,7 +136,6 @@ function getTrackData(item: any): TrackData | null {
   const artworkSources =
     albumData.coverArt?.sources || [];
 
-  // Select the largest available artwork image.
   const artwork = [...artworkSources]
     .sort((a: any, b: any) =>
       (Number(b.width) * Number(b.height)) -
@@ -89,6 +159,197 @@ function getTrackData(item: any): TrackData | null {
   };
 }
 
+async function getRequestData(
+  request: Request
+): Promise<SpotifyRequestData> {
+  const originalHeaders = await request.allHeaders();
+  const headers: Record<string, string> = {};
+
+  for (const [key, value] of Object.entries(originalHeaders)) {
+    const lower = key.toLowerCase();
+
+    if (
+      lower === "authorization" ||
+      lower === "client-token" ||
+      lower === "content-type" ||
+      lower === "app-platform" ||
+      lower === "spotify-app-version"
+    ) {
+      headers[lower] = value;
+    }
+  }
+
+  if (!headers.authorization || !headers["client-token"]) {
+    throw new Error(
+      "Spotify authentication headers were not found."
+    );
+  }
+
+  const body = JSON.parse(request.postData() || "{}");
+
+  return {
+    url: request.url(),
+    headers,
+    body
+  };
+}
+
+async function executeSpotifyRequest(
+  page: any,
+  spotifyRequest: SpotifyRequestData
+): Promise<any> {
+  const result = await page.evaluate(
+    async ({ url, headers, body }) => {
+      const response = await fetch(url, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify(body)
+      });
+
+      return {
+        ok: response.ok,
+        status: response.status,
+        text: await response.text()
+      };
+    },
+    {
+      url: spotifyRequest.url,
+      headers: spotifyRequest.headers,
+      body: spotifyRequest.body
+    }
+  );
+
+  if (!result.ok) {
+    throw new Error(
+      `Spotify returned HTTP ${result.status}: ` +
+      result.text.slice(0, 1000)
+    );
+  }
+
+  let parsed: any;
+
+  try {
+    parsed = JSON.parse(result.text);
+  } catch {
+    throw new Error(
+      `Spotify returned invalid JSON: ${result.text.slice(0, 1000)}`
+    );
+  }
+
+  if (parsed.errors?.length) {
+    throw new Error(
+      `Spotify GraphQL error: ${
+        JSON.stringify(parsed.errors).slice(0, 2000)
+      }`
+    );
+  }
+
+  return parsed;
+}
+
+function saveAudienceData(stats: AudienceStats) {
+  const date = getArgentinaDate();
+  const updatedAt = new Date().toISOString();
+
+  const audience = {
+    artistId: ARTIST_ID,
+    updatedAt,
+    date,
+    monthlyListeners: stats.monthlyListeners,
+    followers: stats.followers,
+    worldRank: stats.worldRank,
+    topCities: stats.topCities
+  };
+
+  const historyPath = path.resolve(
+    "data/audience-history.json"
+  );
+
+  const history: AudienceHistory = readJson(
+    historyPath,
+    {
+      artistId: ARTIST_ID,
+      records: []
+    }
+  );
+
+  // Find the previous recorded date, excluding today's record.
+  const previousRecords = history.records
+    .filter(record => record.date < date)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const previous = previousRecords[0];
+
+  const record: AudienceRecord = {
+    date,
+    monthlyListeners: stats.monthlyListeners,
+    followers: stats.followers,
+    monthlyListenersChange: previous
+      ? stats.monthlyListeners - previous.monthlyListeners
+      : null,
+    followersChange: previous
+      ? stats.followers - previous.followers
+      : null
+  };
+
+  // Replace today's record if the workflow runs again.
+  const existingIndex = history.records.findIndex(
+    item => item.date === date
+  );
+
+  if (existingIndex >= 0) {
+    history.records[existingIndex] = record;
+  } else {
+    history.records.push(record);
+  }
+
+  history.records.sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
+
+  writeJson(
+    path.resolve("data/audience.json"),
+    audience
+  );
+
+  writeJson(
+    path.resolve("website/public/data/audience.json"),
+    audience
+  );
+
+  writeJson(historyPath, history);
+
+  writeJson(
+    path.resolve("website/public/data/audience-history.json"),
+    history
+  );
+
+  console.log("\n==================================");
+  console.log("AUDIENCE COLLECTION RESULTS");
+  console.log("==================================");
+  console.log("Statistics date:", date);
+  console.log(
+    "Monthly listeners:",
+    stats.monthlyListeners.toLocaleString("en-US")
+  );
+  console.log(
+    "Monthly listeners change:",
+    record.monthlyListenersChange
+  );
+  console.log(
+    "Followers:",
+    stats.followers.toLocaleString("en-US")
+  );
+  console.log(
+    "Followers change:",
+    record.followersChange
+  );
+  console.log("Worldwide rank:", stats.worldRank);
+  console.log("Top cities:", stats.topCities.length);
+  console.log("Audience files saved.");
+}
+
 async function main() {
   console.log("==================================");
   console.log("ADÉLA SPOTIFY DATA COLLECTOR");
@@ -105,74 +366,45 @@ async function main() {
 
     const page = await context.newPage();
 
-    let capturedRequest: Promise<SpotifyRequestData> | null = null;
+    let playlistRequest: Promise<SpotifyRequestData> | null = null;
+    let artistRequest: Promise<SpotifyRequestData> | null = null;
 
-    // Capture Spotify's authenticated playlist GraphQL request.
+    // Capture both Spotify GraphQL requests.
     page.on("request", (request: Request) => {
-      if (request.method() !== "POST") {
-        return;
-      }
-
-      const postData = request.postData();
-
-      if (!postData) {
-        return;
-      }
+      if (request.method() !== "POST") return;
 
       let body: Record<string, any>;
 
       try {
-        body = JSON.parse(postData);
+        body = JSON.parse(request.postData() || "{}");
       } catch {
         return;
       }
 
-      if (body.operationName !== "fetchPlaylist") {
-        return;
+      if (
+        body.operationName === "fetchPlaylist" &&
+        !playlistRequest
+      ) {
+        console.log("Playlist request detected.");
+
+        playlistRequest = getRequestData(request);
       }
 
-      if (capturedRequest) {
-        return;
+      if (
+        body.operationName === "queryArtistOverview" &&
+        !artistRequest
+      ) {
+        console.log("Artist audience request detected.");
+
+        artistRequest = getRequestData(request);
       }
-
-      console.log(
-        "Spotify playlist request detected:",
-        body.operationName
-      );
-
-      capturedRequest = (async () => {
-        const originalHeaders = await request.allHeaders();
-        const headers: Record<string, string> = {};
-
-        for (const [key, value] of Object.entries(originalHeaders)) {
-          const lower = key.toLowerCase();
-
-          if (
-            lower === "authorization" ||
-            lower === "client-token" ||
-            lower === "content-type" ||
-            lower === "app-platform" ||
-            lower === "spotify-app-version"
-          ) {
-            headers[lower] = value;
-          }
-        }
-
-        if (!headers.authorization || !headers["client-token"]) {
-          throw new Error(
-            "Spotify authentication headers were not found."
-          );
-        }
-
-        return {
-          url: request.url(),
-          headers,
-          body
-        };
-      })();
     });
 
-    console.log("Opening ADÉLA playlist...");
+    // ==================================
+    // 1. COLLECT PLAYLIST
+    // ==================================
+
+    console.log("\nOpening ADÉLA playlist...");
 
     await page.goto(PLAYLIST_URL, {
       waitUntil: "domcontentloaded"
@@ -183,86 +415,35 @@ async function main() {
       { timeout: 30000 }
     );
 
-    // Give Spotify time to send its GraphQL request.
-    for (let i = 0; i < 40 && !capturedRequest; i++) {
+    for (let i = 0; i < 40 && !playlistRequest; i++) {
       await page.waitForTimeout(500);
     }
 
-    if (!capturedRequest) {
+    if (!playlistRequest) {
       throw new Error(
-        "Could not capture Spotify's playlist GraphQL request. " +
-        "Check that the playlist loaded and your session is valid."
+        "Could not capture Spotify's playlist request."
       );
     }
 
-    const spotifyRequest = await capturedRequest;
+    const spotifyPlaylistRequest = await playlistRequest;
 
-    console.log("\nSpotify GraphQL request captured!");
-    console.log("Endpoint:", spotifyRequest.url);
+    console.log("Playlist GraphQL request captured!");
 
-    if (!spotifyRequest.body.variables) {
-      throw new Error(
-        "The captured Spotify request has no variables object."
-      );
-    }
-
-    // Fetch playlist entries using the captured authenticated request.
     async function getPlaylist(offset: number, limit: number) {
       const body = {
-        ...spotifyRequest.body,
+        ...spotifyPlaylistRequest.body,
         variables: {
-          ...spotifyRequest.body.variables,
+          ...spotifyPlaylistRequest.body.variables,
           uri: `spotify:playlist:${PLAYLIST_ID}`,
           offset,
           limit
         }
       };
 
-      const result = await page.evaluate(
-        async ({ url, headers, body }) => {
-          const response = await fetch(url, {
-            method: "POST",
-            headers,
-            credentials: "include",
-            body: JSON.stringify(body)
-          });
-
-          return {
-            ok: response.ok,
-            status: response.status,
-            text: await response.text()
-          };
-        },
-        {
-          url: spotifyRequest.url,
-          headers: spotifyRequest.headers,
-          body
-        }
-      );
-
-      if (!result.ok) {
-        throw new Error(
-          `Spotify returned HTTP ${result.status}: ${result.text.slice(0, 1000)}`
-        );
-      }
-
-      let parsed: any;
-
-      try {
-        parsed = JSON.parse(result.text);
-      } catch {
-        throw new Error(
-          `Spotify returned invalid JSON: ${result.text.slice(0, 1000)}`
-        );
-      }
-
-      if (parsed.errors?.length) {
-        throw new Error(
-          `Spotify GraphQL error: ${JSON.stringify(parsed.errors).slice(0, 2000)}`
-        );
-      }
-
-      return parsed;
+      return executeSpotifyRequest(page, {
+        ...spotifyPlaylistRequest,
+        body
+      });
     }
 
     console.log("\nFetching playlist contents...");
@@ -274,8 +455,7 @@ async function main() {
 
     if (!firstContent || !Array.isArray(firstContent.items)) {
       throw new Error(
-        "Spotify returned an unexpected playlist response. " +
-        "The response structure may have changed."
+        "Spotify returned an unexpected playlist response."
       );
     }
 
@@ -285,11 +465,10 @@ async function main() {
       throw new Error("Could not determine playlist track count.");
     }
 
-    console.log(`Spotify reports ${totalCount} playlist entries.`);
+    console.log(`Spotify reports ${totalCount} entries.`);
 
     let allTracks = [...firstContent.items];
 
-    // Fetch every remaining page automatically.
     for (
       let offset = BATCH_SIZE;
       offset < totalCount;
@@ -318,7 +497,6 @@ async function main() {
       allTracks.push(...items);
     }
 
-    // Convert Spotify's response into website-ready track data.
     const tracks = allTracks
       .map(getTrackData)
       .filter(
@@ -326,27 +504,10 @@ async function main() {
           track !== null && track.id !== ""
       );
 
-    // Keep only one entry per Spotify track ID.
     const uniqueTracks = Array.from(
       new Map(
         tracks.map(track => [track.id, track])
       ).values()
-    );
-
-    const artworkCount = uniqueTracks.filter(
-      track => track.artwork
-    ).length;
-
-    console.log("\n==================================");
-    console.log("COLLECTION RESULTS");
-    console.log("==================================");
-    console.log("Playlist entries:", allTracks.length);
-    console.log("Valid tracks:", tracks.length);
-    console.log("Unique track IDs:", uniqueTracks.length);
-    console.log("Tracks with artwork:", artworkCount);
-    console.log(
-      "Duplicate entries:",
-      tracks.length - uniqueTracks.length
     );
 
     const output = {
@@ -357,37 +518,82 @@ async function main() {
       tracks: uniqueTracks
     };
 
-    // Save the main historical/project data file.
-    const outputPath = path.resolve("data/playlist.json");
+    writeJson(
+      path.resolve("data/playlist.json"),
+      output
+    );
 
-    fs.mkdirSync(path.dirname(outputPath), {
-      recursive: true
+    writeJson(
+      path.resolve("website/public/data/playlist.json"),
+      output
+    );
+
+    console.log("\nPlaylist collection complete!");
+    console.log("Unique tracks:", uniqueTracks.length);
+
+    // ==================================
+    // 2. COLLECT ARTIST AUDIENCE
+    // ==================================
+
+    console.log("\nOpening ADÉLA artist page...");
+
+    await page.goto(ARTIST_URL, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
     });
 
-    fs.writeFileSync(
-      outputPath,
-      JSON.stringify(output, null, 2),
-      "utf8"
+    for (let i = 0; i < 60 && !artistRequest; i++) {
+      await page.waitForTimeout(500);
+    }
+
+    if (!artistRequest) {
+      throw new Error(
+        "Could not capture Spotify's queryArtistOverview request."
+      );
+    }
+
+    const spotifyArtistRequest = await artistRequest;
+
+    console.log("Artist GraphQL request captured!");
+
+    const artistResponse = await executeSpotifyRequest(
+      page,
+      spotifyArtistRequest
     );
 
-    // Also save a copy that Angular can serve to the website.
-    const websiteOutputPath = path.resolve(
-      "website/public/data/playlist.json"
-    );
+    const stats = artistResponse?.data?.artistUnion?.stats;
 
-    fs.mkdirSync(path.dirname(websiteOutputPath), {
-      recursive: true
-    });
+    if (
+      !stats ||
+      typeof stats.monthlyListeners !== "number" ||
+      typeof stats.followers !== "number"
+    ) {
+      throw new Error(
+        "Spotify did not return valid monthly listeners and followers. " +
+        "Response structure may have changed."
+      );
+    }
 
-    fs.writeFileSync(
-      websiteOutputPath,
-      JSON.stringify(output, null, 2),
-      "utf8"
-    );
+    const audienceStats: AudienceStats = {
+      monthlyListeners: stats.monthlyListeners,
+      followers: stats.followers,
+      topCities: (stats.topCities?.items || []).map(
+        (city: any) => ({
+          city: city.city || "",
+          country: city.country || "",
+          numberOfListeners: Number(city.numberOfListeners) || 0,
+          region: city.region || ""
+        })
+      ),
+      worldRank:
+        typeof stats.worldRank === "number"
+          ? stats.worldRank
+          : null
+    };
 
-    console.log("\nSaved project data:", outputPath);
-    console.log("Saved website data:", websiteOutputPath);
-    console.log("==================================");
+    saveAudienceData(audienceStats);
+
+    console.log("\n==================================");
     console.log("COLLECTION COMPLETE");
     console.log("==================================");
 

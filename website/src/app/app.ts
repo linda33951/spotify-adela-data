@@ -1,9 +1,11 @@
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import {
   NavigationEnd,
   Router,
   RouterLink,
+  RouterLinkActive,
   RouterOutlet
 } from '@angular/router';
 
@@ -58,20 +60,65 @@ interface DailyLeader {
   date: string;
 }
 
+interface City {
+  city: string;
+  country: string;
+  numberOfListeners: number;
+}
+
+interface AudienceData {
+  artistId: string;
+  updatedAt: string;
+  date: string;
+  monthlyListeners: number;
+  followers: number;
+  worldRank: number;
+  topCities: City[];
+}
+
+interface AudienceRecord {
+  date: string;
+  monthlyListeners: number;
+  followers: number;
+  monthlyListenersChange: number | null;
+  followersChange: number | null;
+}
+
+interface AudienceHistory {
+  artistId: string;
+  records: AudienceRecord[];
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
   tracks: SpotifyTrack[] = [];
+
   searchTerm = '';
+
   loading = true;
   error = '';
   updatedAt = '';
+
   isTrackPage = false;
+
+  audience?: AudienceData;
+  audienceLoading = true;
+  audienceError = '';
+
+  monthlyListenersChange: number | null = null;
+  followersChange: number | null = null;
 
   dailyLeader?: DailyLeader;
   dailyLoading = true;
@@ -92,13 +139,12 @@ export class App implements OnInit {
   }
 
   private updatePage(): void {
-    this.isTrackPage =
-      this.router.url.startsWith('/track/') ||
-      this.router.url.startsWith('/biggest-days');
+    this.isTrackPage = this.router.url.startsWith('/track/');
   }
 
   ngOnInit(): void {
     this.loadPlaylist();
+    this.loadAudience();
   }
 
   async loadPlaylist(): Promise<void> {
@@ -120,8 +166,6 @@ export class App implements OnInit {
       this.updatedAt = data.updatedAt;
       this.error = '';
 
-      console.log('ADÉLA data loaded:', this.tracks.length, 'tracks');
-
       await this.loadDailyLeader();
 
     } catch (error) {
@@ -133,6 +177,82 @@ export class App implements OnInit {
     } finally {
       this.loading = false;
       this.cdr.markForCheck();
+    }
+  }
+
+  async loadAudience(): Promise<void> {
+    this.audienceLoading = true;
+    this.audienceError = '';
+
+    try {
+      const response = await fetch(
+        new URL('data/audience.json', document.baseURI)
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not load audience data.');
+      }
+
+      this.audience = await response.json();
+
+      await this.loadAudienceHistory();
+
+    } catch (error) {
+      console.error('Audience loading failed:', error);
+
+      this.audienceError =
+        'Audience statistics are currently unavailable.';
+
+    } finally {
+      this.audienceLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async loadAudienceHistory(): Promise<void> {
+    try {
+      const response = await fetch(
+        new URL('data/audience-history.json', document.baseURI)
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not load audience history.');
+      }
+
+      const history: AudienceHistory = await response.json();
+
+      const records = [...history.records].sort(
+        (a, b) => a.date.localeCompare(b.date)
+      );
+
+      if (records.length === 0) {
+        return;
+      }
+
+      const latest = records[records.length - 1];
+
+      this.monthlyListenersChange =
+        latest.monthlyListenersChange;
+
+      this.followersChange =
+        latest.followersChange;
+
+      if (records.length >= 2) {
+        const previous = records[records.length - 2];
+
+        if (this.monthlyListenersChange === null) {
+          this.monthlyListenersChange =
+            latest.monthlyListeners - previous.monthlyListeners;
+        }
+
+        if (this.followersChange === null) {
+          this.followersChange =
+            latest.followers - previous.followers;
+        }
+      }
+
+    } catch (error) {
+      console.error('Audience history loading failed:', error);
     }
   }
 
@@ -232,7 +352,9 @@ export class App implements OnInit {
   get filteredTracks(): SpotifyTrack[] {
     const query = this.searchTerm.toLowerCase().trim();
 
-    if (!query) return this.tracks;
+    if (!query) {
+      return this.tracks;
+    }
 
     return this.tracks.filter(track =>
       track.name.toLowerCase().includes(query) ||
@@ -267,8 +389,20 @@ export class App implements OnInit {
     }).format(value);
   }
 
+  formatChange(value: number | null | undefined): string {
+    if (value === null || value === undefined) {
+      return 'Daily change unavailable';
+    }
+
+    const sign = value > 0 ? '+' : '';
+
+    return `${sign}${this.formatNumber(value)} today`;
+  }
+
   formatDate(value: string): string {
-    if (!value) return 'Not available';
+    if (!value) {
+      return 'Not available';
+    }
 
     return new Date(value).toLocaleString('en-GB', {
       day: '2-digit',
@@ -280,7 +414,9 @@ export class App implements OnInit {
   }
 
   formatStatsDate(value: string): string {
-    if (!value) return 'Date unavailable';
+    if (!value) {
+      return 'Date unavailable';
+    }
 
     const [year, month, day] = value.split('-').map(Number);
 
