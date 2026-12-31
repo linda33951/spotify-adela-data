@@ -1,3 +1,4 @@
+
 name: Update ADÉLA Spotify Statistics
 
 on:
@@ -49,6 +50,9 @@ jobs:
       - name: Update daily history and all-time peaks
         run: npx tsx scripts/update-daily-history.ts
 
+      - name: Collect audience statistics
+        run: npx tsx scripts/collect-audience.ts
+
       - name: Remove temporary snapshot
         run: rm -f data/previous-playlist.json
 
@@ -62,10 +66,12 @@ jobs:
           git add website/public/data/playlist.json
           git add website/public/data/historical.json
           git add website/public/data/biggest.json
+          git add website/public/data/audience.json
+          git add website/public/data/audience-history.json
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Update ADÉLA daily Spotify statistics"
+            git commit -m "Update ADÉLA Spotify statistics"
             git push
           fi
