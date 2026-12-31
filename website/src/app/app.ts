@@ -1,3 +1,4 @@
+
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -64,6 +65,7 @@ interface City {
   city: string;
   country: string;
   numberOfListeners: number;
+  region?: string;
 }
 
 interface AudienceData {
@@ -139,8 +141,19 @@ export class App implements OnInit {
   }
 
   private updatePage(): void {
-  this.isTrackPage = this.router.url !== '/';
-}
+    this.isTrackPage = this.router.url !== '/';
+  }
+
+  private getFreshDataUrl(filename: string): URL {
+    const url = new URL(
+      `data/${filename}`,
+      document.baseURI
+    );
+
+    url.searchParams.set('_cache', Date.now().toString());
+
+    return url;
+  }
 
   ngOnInit(): void {
     this.loadPlaylist();
@@ -150,7 +163,8 @@ export class App implements OnInit {
   async loadPlaylist(): Promise<void> {
     try {
       const response = await fetch(
-        new URL('data/playlist.json', document.baseURI)
+        this.getFreshDataUrl('playlist.json'),
+        { cache: 'no-store' }
       );
 
       if (!response.ok) {
@@ -186,14 +200,32 @@ export class App implements OnInit {
 
     try {
       const response = await fetch(
-        new URL('data/audience.json', document.baseURI)
+        this.getFreshDataUrl('audience.json'),
+        { cache: 'no-store' }
       );
 
       if (!response.ok) {
         throw new Error('Could not load audience data.');
       }
 
-      this.audience = await response.json();
+      const data: AudienceData = await response.json();
+
+      if (
+        typeof data.monthlyListeners !== 'number' ||
+        typeof data.followers !== 'number'
+      ) {
+        throw new Error('Audience data is missing valid statistics.');
+      }
+
+      this.audience = data;
+
+      console.log(
+        'Latest audience data loaded:',
+        data.monthlyListeners,
+        'monthly listeners;',
+        data.followers,
+        'followers.'
+      );
 
       await this.loadAudienceHistory();
 
@@ -212,7 +244,8 @@ export class App implements OnInit {
   private async loadAudienceHistory(): Promise<void> {
     try {
       const response = await fetch(
-        new URL('data/audience-history.json', document.baseURI)
+        this.getFreshDataUrl('audience-history.json'),
+        { cache: 'no-store' }
       );
 
       if (!response.ok) {
@@ -262,7 +295,8 @@ export class App implements OnInit {
 
     try {
       const response = await fetch(
-        new URL('data/historical.json', document.baseURI)
+        this.getFreshDataUrl('historical.json'),
+        { cache: 'no-store' }
       );
 
       if (!response.ok) {
