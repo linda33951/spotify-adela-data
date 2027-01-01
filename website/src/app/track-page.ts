@@ -60,6 +60,23 @@ interface DisplayHistoryDay {
   changePercent: number | null;
 }
 
+interface ChartPoint {
+  x: number;
+  y: number;
+  date: string;
+  streams: number;
+}
+
+interface ChartTick {
+  y: number;
+  value: number;
+}
+
+interface ChartDateLabel {
+  x: number;
+  label: string;
+}
+
 @Component({
   selector: 'app-track-page',
   standalone: true,
@@ -79,6 +96,8 @@ export class TrackPage implements OnInit, OnDestroy {
   biggestDayLoading = true;
 
   historyDays: DisplayHistoryDay[] = [];
+
+  chartRangeDays = 30;
 
   private routeSubscription?: Subscription;
 
@@ -243,33 +262,221 @@ export class TrackPage implements OnInit, OnDestroy {
         )
         .sort((a, b) => b.date.localeCompare(a.date));
 
-      this.historyDays = validDays
-        .slice(0, 30)
-        .map((day, index) => {
-          const previousDay = validDays.find(
-            item => item.date === this.getPreviousDate(day.date)
-          );
+      // Keep all recorded days so the chart can show up to 90 days.
+      this.historyDays = validDays.map(day => {
+        const previousDay = validDays.find(
+          item => item.date === this.getPreviousDate(day.date)
+        );
 
-          let changePercent: number | null = null;
+        let changePercent: number | null = null;
 
-          if (previousDay && previousDay.streams > 0) {
-            changePercent =
-              ((day.streams - previousDay.streams) /
-                previousDay.streams) * 100;
-          }
+        if (previousDay && previousDay.streams > 0) {
+          changePercent =
+            ((Number(day.streams) - Number(previousDay.streams)) /
+              Number(previousDay.streams)) * 100;
+        }
 
-          return {
-            date: day.date,
-            streams: Number(day.streams),
-            changePercent
-          };
-        });
+        return {
+          date: day.date,
+          streams: Number(day.streams),
+          changePercent
+        };
+      });
 
     } catch (err) {
       console.warn('Could not load streaming history:', err);
     }
 
     this.cdr.detectChanges();
+  }
+
+  // -----------------------------
+  // Chart controls and calculations
+  // -----------------------------
+
+  setChartRange(days: number): void {
+    this.chartRangeDays = days;
+  }
+
+  get chartDays(): DisplayHistoryDay[] {
+    if (!this.historyDays.length) {
+      return [];
+    }
+
+    const latestDate = new Date(
+      `${this.historyDays[0].date}T12:00:00`
+    );
+
+    const cutoff = new Date(latestDate);
+    cutoff.setDate(cutoff.getDate() - this.chartRangeDays + 1);
+
+    const cutoffString = this.toDateString(cutoff);
+
+    return this.historyDays
+      .filter(day => day.date >= cutoffString)
+      .slice()
+      .reverse();
+  }
+
+  get chartPoints(): ChartPoint[] {
+    const days = this.chartDays;
+
+    if (!days.length) {
+      return [];
+    }
+
+    const values = days.map(day => day.streams);
+    const maxValue = Math.max(...values, 1);
+    const step = this.getChartStep(maxValue);
+    const chartMaximum = Math.ceil(maxValue / step) * step;
+
+    const left = 65;
+    const right = 895;
+    const top = 22;
+    const bottom = 238;
+
+    return days.map((day, index) => {
+      const x = days.length === 1
+        ? (left + right) / 2
+        : left + (index / (days.length - 1)) * (right - left);
+
+      const y = bottom - (day.streams / chartMaximum) * (bottom - top);
+
+      return {
+        x,
+        y,
+        date: day.date,
+        streams: day.streams
+      };
+    });
+  }
+
+  get chartLinePath(): string {
+    return this.chartPoints
+      .map((point, index) =>
+        `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
+      )
+      .join(' ');
+  }
+
+  get chartAreaPath(): string {
+    const points = this.chartPoints;
+
+    if (!points.length) {
+      return '';
+    }
+
+    const bottom = 238;
+    const first = points[0];
+    const last = points[points.length - 1];
+
+    return `${this.chartLinePath} L ${last.x} ${bottom} L ${first.x} ${bottom} Z`;
+  }
+
+  get chartYTicks(): ChartTick[] {
+    const values = this.chartDays.map(day => day.streams);
+
+    if (!values.length) {
+      return [];
+    }
+
+    const maxValue = Math.max(...values, 1);
+    const step = this.getChartStep(maxValue);
+    const chartMaximum = Math.ceil(maxValue / step) * step;
+
+    const ticks: ChartTick[] = [];
+
+    for (let i = 0; i <= 4; i++) {
+      const value = (chartMaximum / 4) * i;
+
+      ticks.push({
+        value,
+        y: 238 - (i / 4) * 216
+      });
+    }
+
+    return ticks;
+  }
+
+  get chartXLabels(): ChartDateLabel[] {
+    const points = this.chartPoints;
+
+    if (!points.length) {
+      return [];
+    }
+
+    const count = Math.min(5, points.length);
+    const labels: ChartDateLabel[] = [];
+    const usedIndexes = new Set<number>();
+
+    for (let i = 0; i < count; i++) {
+      const index = count === 1
+        ? 0
+        : Math.round((i / (count - 1)) * (points.length - 1));
+
+      if (usedIndexes.has(index)) {
+        continue;
+      }
+
+      usedIndexes.add(index);
+
+      labels.push({
+        x: points[index].x,
+        label: this.formatAxisDate(points[index].date)
+      });
+    }
+
+    return labels;
+  }
+
+  private getChartStep(maxValue: number): number {
+    const rawStep = maxValue / 4;
+    const magnitude = Math.pow(
+      10,
+      Math.floor(Math.log10(rawStep || 1))
+    );
+
+    const normalized = rawStep / magnitude;
+
+    let niceStep = 1;
+
+    if (normalized > 5) {
+      niceStep = 10;
+    } else if (normalized > 2) {
+      niceStep = 5;
+    } else if (normalized > 1) {
+      niceStep = 2;
+    }
+
+    return niceStep * magnitude;
+  }
+
+  private toDateString(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  formatAxisDate(value: string): string {
+    const date = new Date(`${value}T12:00:00`);
+
+    if (isNaN(date.getTime())) {
+      return value;
+    }
+
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+
+  formatAxisNumber(value: number): string {
+    return new Intl.NumberFormat('en-US', {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    }).format(value);
   }
 
   private getPreviousDate(date: string): string {

@@ -692,4 +692,175 @@
   .history-table td {
     padding: 12px;
   }
+
+
+/* Streaming history chart */
+
+.history-chart {
+  width: 100%;
+  padding: 20px 18px 12px;
+  border: 1px solid #f0e6e9;
+  border-radius: 15px;
+  background: #fffdfd;
+}
+
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #947887;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chart-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c77e9d;
+  box-shadow: 0 0 0 4px rgba(199, 126, 157, 0.12);
+}
+
+.chart-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #f8f0f3;
+
+  button {
+    min-height: 30px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #a68b98;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: #a45f7e;
+      background: #fff;
+    }
+
+    &.active {
+      color: #fff;
+      background: #bd7894;
+      box-shadow: 0 2px 7px rgba(189, 120, 148, 0.2);
+    }
+  }
+}
+
+.chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.stream-chart {
+  display: block;
+  width: 100%;
+  min-width: 580px;
+  height: auto;
+  overflow: visible;
+}
+
+.chart-grid-line {
+  stroke: #f0e7eb;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.chart-vertical-grid {
+  stroke: #f4ecef;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.chart-axis-label {
+  fill: #ad9aa3;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+}
+
+.chart-date-label {
+  font-size: 10px;
+}
+
+.chart-line {
+  fill: none;
+  stroke: #c77e9d;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-point {
+  fill: #fff;
+  stroke: #c77e9d;
+  stroke-width: 2.5;
+  cursor: pointer;
+  transition: r 0.15s ease;
+
+  &:hover {
+    r: 6;
+  }
+}
+
+.chart-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px 0;
+  color: #ad9aa3;
+  font-size: 9px;
+}
+
+.chart-empty {
+  padding: 45px 15px;
+  color: #a4939a;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .history-chart {
+    padding: 16px 10px 10px;
+  }
+
+  .chart-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chart-periods {
+    width: 100%;
+    justify-content: space-between;
+
+    button {
+      flex: 1;
+      padding: 0 6px;
+      font-size: 8px;
+    }
+  }
+
+  .chart-caption {
+    font-size: 8px;
+  }
+}
+
 }
