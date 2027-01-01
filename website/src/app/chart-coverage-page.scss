@@ -688,4 +688,50 @@
   .coverage-footer {
     flex-direction: column;
   }
+
+  .ranking-position {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rank-movement {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: -0.2px;
+}
+
+.movement-up {
+  color: #a9edc1;
+  background: #245b3d;
+}
+
+.movement-down {
+  color: #ffc0c8;
+  background: #71313e;
+}
+
+.movement-same {
+  color: #e0e0e0;
+  background: #494949;
+}
+
+.movement-new {
+  color: #c9d9ff;
+  background: #344d79;
+  font-size: 9px;
+}
+
+.movement-unknown {
+  color: #c5b9bf;
+  background: #eee9e8;
+}
 }

@@ -195,6 +195,7 @@
 
           <div class="country-detail-card">
             <ng-container *ngIf="selectedCountry as country; else chooseCountry">
+
               <div class="detail-heading">
                 <div>
                   <span class="eyebrow">SELECTED COUNTRY</span>
@@ -224,10 +225,35 @@
                 </div>
 
                 <div class="ranking-numbers">
-                  <strong>#{{ track.rank }}</strong>
+                  <div class="ranking-position">
+                    <span
+                      class="rank-movement"
+                      [class.movement-up]="track.previousRank > track.rank"
+                      [class.movement-down]="track.previousRank > 0 && track.previousRank < track.rank"
+                      [class.movement-same]="track.previousRank === track.rank"
+                      [class.movement-new]="track.previousRank === 0"
+                      [class.movement-unknown]="track.previousRank == null"
+                    >
+                      {{
+                        track.previousRank == null
+                          ? '—'
+                          : track.previousRank === 0
+                            ? 'NEW'
+                            : track.previousRank > track.rank
+                              ? '+' + (track.previousRank - track.rank)
+                              : track.previousRank < track.rank
+                                ? '-' + (track.rank - track.previousRank)
+                                : '='
+                      }}
+                    </span>
+
+                    <strong>#{{ track.rank }}</strong>
+                  </div>
+
                   <span>{{ formatNumber(track.streams) }} streams</span>
                 </div>
               </div>
+
             </ng-container>
 
             <ng-template #chooseCountry>
