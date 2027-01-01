@@ -1,0 +1,229 @@
+
+<div class="ranking-page">
+
+  <header class="ranking-topbar">
+    <a routerLink="/" class="back-link">
+      ← Back to overview
+    </a>
+
+    <span>ADÉLA SPOTIFY STATISTICS</span>
+  </header>
+
+  @if (loading) {
+    <div class="ranking-message">
+      <div class="loading-spinner"></div>
+      Preparing daily ranking...
+    </div>
+  } @else if (error) {
+    <div class="ranking-message error">
+      {{ error }}
+      <a routerLink="/">Return to overview</a>
+    </div>
+  } @else {
+
+    <main class="ranking-content">
+
+      <section class="ranking-heading">
+        <span class="eyebrow">SOCIAL MEDIA GRAPHICS</span>
+        <h1>Daily Spotify Ranking</h1>
+        <p>
+          Discover ADÉLA's daily song rankings, streaming changes
+          and cumulative totals.
+        </p>
+      </section>
+
+      <section class="ranking-controls">
+
+        <div class="ranking-date-control">
+          <label for="ranking-date">SELECT RANKING DATE</label>
+
+          <select
+            id="ranking-date"
+            [ngModel]="selectedDate"
+            (ngModelChange)="onDateChange($event)"
+          >
+            @for (date of availableDates; track date) {
+              <option [value]="date">
+                {{ formatDate(date) }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="ranking-count">
+          <span>SONGS INCLUDED</span>
+          <strong>{{ totalTracks }}</strong>
+        </div>
+
+        <div class="ranking-count">
+          <span>TOTAL DAILY STREAMS</span>
+          <strong>{{ formatNumber(totalDailyStreams) }}</strong>
+        </div>
+
+      </section>
+
+      @if (ranking.length > 0) {
+
+        <section class="ranking-preview">
+
+          <div class="preview-heading">
+            <div>
+              <span class="eyebrow">YOUR GRAPHIC</span>
+              <h2>Daily ranking preview</h2>
+            </div>
+
+            <span class="preview-size">HIGH-RESOLUTION PNG</span>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas
+              #rankingCanvas
+            ></canvas>
+          </div>
+
+        </section>
+
+        <section class="ranking-summary">
+
+          <div class="summary-card">
+            <span>TRACKS RANKED</span>
+            <strong>{{ totalTracks }}</strong>
+          </div>
+
+          <div class="summary-card">
+            <span>TOTAL DAILY STREAMS</span>
+            <strong>{{ formatNumber(totalDailyStreams) }}</strong>
+          </div>
+
+          <div class="summary-card">
+            <span>{{ movementLabel }}</span>
+            <strong
+              [class.positive]="totalStreamDifference > 0"
+              [class.negative]="totalStreamDifference < 0"
+            >
+              {{ formatSignedNumber(totalStreamDifference) }}
+            </strong>
+          </div>
+
+        </section>
+
+        <section class="ranking-table-section">
+
+          <div class="table-heading">
+            <div>
+              <span class="eyebrow">SONG PERFORMANCE</span>
+              <h2>Daily positions</h2>
+            </div>
+
+            <span>{{ formatDate(selectedDate) }}</span>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Movement</th>
+                  <th>Song</th>
+                  <th>Daily streams</th>
+                  <th>Total streams</th>
+                  <th>Change %</th>
+                  <th>Difference</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (row of ranking; track row.track.id) {
+                  <tr>
+                    <td class="rank-number">
+                      {{ row.rank }}
+                    </td>
+
+                    <td>
+                      <span
+                        class="movement"
+                        [class.up]="row.movementType === 'up'"
+                        [class.down]="row.movementType === 'down'"
+                        [class.new]="row.movementType === 'new'"
+                      >
+                        {{ row.movement }}
+                      </span>
+                    </td>
+
+                    <td class="song-cell">
+                      <img
+                        [src]="row.track.artwork"
+                        [alt]="row.track.album"
+                      />
+
+                      <span>{{ row.track.name }}</span>
+                    </td>
+
+                    <td class="number-cell">
+                      {{ formatNumber(row.dailyStreams) }}
+                    </td>
+
+                    <td class="number-cell total-cell">
+                      {{ formatNumber(row.totalStreams) }}
+                    </td>
+
+                    <td
+                      class="number-cell"
+                      [class.positive]="(row.changePercent ?? 0) > 0"
+                      [class.negative]="(row.changePercent ?? 0) < 0"
+                    >
+                      @if (row.changePercent !== null) {
+                        {{ row.changePercent > 0 ? '+' : '' }}{{ row.changePercent.toFixed(2) }}%
+                      } @else {
+                        —
+                      }
+                    </td>
+
+                    <td
+                      class="number-cell"
+                      [class.positive]="(row.streamDifference ?? 0) > 0"
+                      [class.negative]="(row.streamDifference ?? 0) < 0"
+                    >
+                      @if (row.streamDifference !== null) {
+                        {{ formatSignedNumber(row.streamDifference) }}
+                      } @else {
+                        —
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <div class="ranking-actions">
+          <button
+            type="button"
+            class="download-button"
+            (click)="downloadRanking()"
+            [disabled]="rendering"
+          >
+            ↓ Download ranking PNG
+          </button>
+
+          <a routerLink="/" class="back-button">
+            Back to overview
+          </a>
+        </div>
+
+        <footer class="ranking-footer">
+          ADÉLA SPOTIFY STATISTICS · TWITTER @SpotifyAdelka
+        </footer>
+
+      } @else {
+        <div class="ranking-message">
+          No song streaming records are available for this date.
+        </div>
+      }
+
+    </main>
+  }
+
+</div>

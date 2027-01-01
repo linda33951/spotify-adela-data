@@ -7,6 +7,7 @@ import { ShareCard } from './share-card';
 import { AudiencePage } from './audience-page';
 import { ComparisonPage } from './comparison-page';
 import { ChartCoveragePage } from './chart-coverage-page';
+import { DailyRanking } from './daily-ranking';
 
 export const routes: Routes = [
   {
@@ -36,6 +37,10 @@ export const routes: Routes = [
   {
     path: 'comparison',
     component: ComparisonPage
+  },
+  { 
+    path: 'daily-ranking', 
+    component: DailyRanking 
   },
   {
     path: 'charts',
