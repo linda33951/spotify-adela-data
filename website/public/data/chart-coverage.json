@@ -1,0 +1,1482 @@
+{
+  "artistId": "2qanRMyA5bNuTvz1dK45OP",
+  "updatedAt": "2027-01-01T01:19:00.403Z",
+  "countriesAvailable": [
+    {
+      "code": "AR",
+      "readableName": "Argentina"
+    },
+    {
+      "code": "AU",
+      "readableName": "Australia"
+    },
+    {
+      "code": "AT",
+      "readableName": "Austria"
+    },
+    {
+      "code": "BY",
+      "readableName": "Belarus"
+    },
+    {
+      "code": "BE",
+      "readableName": "Belgium"
+    },
+    {
+      "code": "BO",
+      "readableName": "Bolivia"
+    },
+    {
+      "code": "BR",
+      "readableName": "Brazil"
+    },
+    {
+      "code": "BG",
+      "readableName": "Bulgaria"
+    },
+    {
+      "code": "CA",
+      "readableName": "Canada"
+    },
+    {
+      "code": "CL",
+      "readableName": "Chile"
+    },
+    {
+      "code": "CO",
+      "readableName": "Colombia"
+    },
+    {
+      "code": "CR",
+      "readableName": "Costa Rica"
+    },
+    {
+      "code": "CY",
+      "readableName": "Cyprus"
+    },
+    {
+      "code": "CZ",
+      "readableName": "Czech Republic"
+    },
+    {
+      "code": "DK",
+      "readableName": "Denmark"
+    },
+    {
+      "code": "DO",
+      "readableName": "Dominican Republic"
+    },
+    {
+      "code": "EC",
+      "readableName": "Ecuador"
+    },
+    {
+      "code": "EG",
+      "readableName": "Egypt"
+    },
+    {
+      "code": "SV",
+      "readableName": "El Salvador"
+    },
+    {
+      "code": "EE",
+      "readableName": "Estonia"
+    },
+    {
+      "code": "FI",
+      "readableName": "Finland"
+    },
+    {
+      "code": "FR",
+      "readableName": "France"
+    },
+    {
+      "code": "DE",
+      "readableName": "Germany"
+    },
+    {
+      "code": "GR",
+      "readableName": "Greece"
+    },
+    {
+      "code": "GT",
+      "readableName": "Guatemala"
+    },
+    {
+      "code": "HN",
+      "readableName": "Honduras"
+    },
+    {
+      "code": "HK",
+      "readableName": "Hong Kong"
+    },
+    {
+      "code": "HU",
+      "readableName": "Hungary"
+    },
+    {
+      "code": "IS",
+      "readableName": "Iceland"
+    },
+    {
+      "code": "IN",
+      "readableName": "India"
+    },
+    {
+      "code": "ID",
+      "readableName": "Indonesia"
+    },
+    {
+      "code": "IE",
+      "readableName": "Ireland"
+    },
+    {
+      "code": "IL",
+      "readableName": "Israel"
+    },
+    {
+      "code": "IT",
+      "readableName": "Italy"
+    },
+    {
+      "code": "JP",
+      "readableName": "Japan"
+    },
+    {
+      "code": "KZ",
+      "readableName": "Kazakhstan"
+    },
+    {
+      "code": "LV",
+      "readableName": "Latvia"
+    },
+    {
+      "code": "LT",
+      "readableName": "Lithuania"
+    },
+    {
+      "code": "LU",
+      "readableName": "Luxembourg"
+    },
+    {
+      "code": "MY",
+      "readableName": "Malaysia"
+    },
+    {
+      "code": "MX",
+      "readableName": "Mexico"
+    },
+    {
+      "code": "MA",
+      "readableName": "Morocco"
+    },
+    {
+      "code": "NL",
+      "readableName": "Netherlands"
+    },
+    {
+      "code": "NZ",
+      "readableName": "New Zealand"
+    },
+    {
+      "code": "NI",
+      "readableName": "Nicaragua"
+    },
+    {
+      "code": "NG",
+      "readableName": "Nigeria"
+    },
+    {
+      "code": "NO",
+      "readableName": "Norway"
+    },
+    {
+      "code": "PK",
+      "readableName": "Pakistan"
+    },
+    {
+      "code": "PA",
+      "readableName": "Panama"
+    },
+    {
+      "code": "PY",
+      "readableName": "Paraguay"
+    },
+    {
+      "code": "PE",
+      "readableName": "Peru"
+    },
+    {
+      "code": "PH",
+      "readableName": "Philippines"
+    },
+    {
+      "code": "PL",
+      "readableName": "Poland"
+    },
+    {
+      "code": "PT",
+      "readableName": "Portugal"
+    },
+    {
+      "code": "RO",
+      "readableName": "Romania"
+    },
+    {
+      "code": "SA",
+      "readableName": "Saudi Arabia"
+    },
+    {
+      "code": "SG",
+      "readableName": "Singapore"
+    },
+    {
+      "code": "SK",
+      "readableName": "Slovakia"
+    },
+    {
+      "code": "ZA",
+      "readableName": "South Africa"
+    },
+    {
+      "code": "KR",
+      "readableName": "South Korea"
+    },
+    {
+      "code": "ES",
+      "readableName": "Spain"
+    },
+    {
+      "code": "SE",
+      "readableName": "Sweden"
+    },
+    {
+      "code": "CH",
+      "readableName": "Switzerland"
+    },
+    {
+      "code": "TW",
+      "readableName": "Taiwan"
+    },
+    {
+      "code": "TH",
+      "readableName": "Thailand"
+    },
+    {
+      "code": "TR",
+      "readableName": "Turkey"
+    },
+    {
+      "code": "AE",
+      "readableName": "UAE"
+    },
+    {
+      "code": "UA",
+      "readableName": "Ukraine"
+    },
+    {
+      "code": "GB",
+      "readableName": "United Kingdom"
+    },
+    {
+      "code": "UY",
+      "readableName": "Uruguay"
+    },
+    {
+      "code": "US",
+      "readableName": "USA"
+    },
+    {
+      "code": "VE",
+      "readableName": "Venezuela"
+    },
+    {
+      "code": "VN",
+      "readableName": "Vietnam"
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-12-30",
+      "countries": {
+        "AR": {
+          "country": "Argentina",
+          "code": "AR",
+          "status": "success",
+          "tracks": []
+        },
+        "AU": {
+          "country": "Australia",
+          "code": "AU",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 13,
+              "previousRank": 12,
+              "peakRank": 1,
+              "appearances": 116,
+              "streams": 95377
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 19,
+              "previousRank": 17,
+              "peakRank": 8,
+              "appearances": 155,
+              "streams": 89562
+            }
+          ]
+        },
+        "AT": {
+          "country": "Austria",
+          "code": "AT",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 11,
+              "previousRank": 13,
+              "peakRank": 3,
+              "appearances": 150,
+              "streams": 15809
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 84,
+              "previousRank": 90,
+              "peakRank": 2,
+              "appearances": 109,
+              "streams": 8914
+            }
+          ]
+        },
+        "BY": {
+          "country": "Belarus",
+          "code": "BY",
+          "status": "success",
+          "tracks": []
+        },
+        "BE": {
+          "country": "Belgium",
+          "code": "BE",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 23,
+              "previousRank": 24,
+              "peakRank": 13,
+              "appearances": 131,
+              "streams": 23127
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 150,
+              "previousRank": 160,
+              "peakRank": 19,
+              "appearances": 105,
+              "streams": 12522
+            }
+          ]
+        },
+        "BO": {
+          "country": "Bolivia",
+          "code": "BO",
+          "status": "success",
+          "tracks": []
+        },
+        "BR": {
+          "country": "Brazil",
+          "code": "BR",
+          "status": "success",
+          "tracks": []
+        },
+        "BG": {
+          "country": "Bulgaria",
+          "code": "BG",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 112,
+              "previousRank": 121,
+              "peakRank": 18,
+              "appearances": 116,
+              "streams": 3367
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 180,
+              "previousRank": 191,
+              "peakRank": 23,
+              "appearances": 154,
+              "streams": 2688
+            }
+          ]
+        },
+        "CA": {
+          "country": "Canada",
+          "code": "CA",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 15,
+              "previousRank": 16,
+              "peakRank": 1,
+              "appearances": 117,
+              "streams": 83241
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 20,
+              "previousRank": 20,
+              "peakRank": 6,
+              "appearances": 155,
+              "streams": 78928
+            }
+          ]
+        },
+        "CL": {
+          "country": "Chile",
+          "code": "CL",
+          "status": "success",
+          "tracks": []
+        },
+        "CO": {
+          "country": "Colombia",
+          "code": "CO",
+          "status": "success",
+          "tracks": []
+        },
+        "CR": {
+          "country": "Costa Rica",
+          "code": "CR",
+          "status": "success",
+          "tracks": []
+        },
+        "CY": {
+          "country": "Cyprus",
+          "code": "CY",
+          "status": "unavailable",
+          "tracks": [],
+          "error": "Spotify returned HTTP 404"
+        },
+        "CZ": {
+          "country": "Czech Republic",
+          "code": "CZ",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 14,
+              "previousRank": 14,
+              "peakRank": 4,
+              "appearances": 159,
+              "streams": 28061
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 56,
+              "previousRank": 62,
+              "peakRank": 7,
+              "appearances": 117,
+              "streams": 17728
+            }
+          ]
+        },
+        "DK": {
+          "country": "Denmark",
+          "code": "DK",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 76,
+              "previousRank": 71,
+              "peakRank": 56,
+              "appearances": 105,
+              "streams": 14652
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 79,
+              "previousRank": 87,
+              "peakRank": 24,
+              "appearances": 98,
+              "streams": 14282
+            }
+          ]
+        },
+        "DO": {
+          "country": "Dominican Republic",
+          "code": "DO",
+          "status": "success",
+          "tracks": []
+        },
+        "EC": {
+          "country": "Ecuador",
+          "code": "EC",
+          "status": "success",
+          "tracks": []
+        },
+        "EG": {
+          "country": "Egypt",
+          "code": "EG",
+          "status": "success",
+          "tracks": []
+        },
+        "SV": {
+          "country": "El Salvador",
+          "code": "SV",
+          "status": "success",
+          "tracks": []
+        },
+        "EE": {
+          "country": "Estonia",
+          "code": "EE",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 20,
+              "previousRank": 19,
+              "peakRank": 7,
+              "appearances": 160,
+              "streams": 2212
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 49,
+              "previousRank": 58,
+              "peakRank": 2,
+              "appearances": 114,
+              "streams": 1664
+            }
+          ]
+        },
+        "FI": {
+          "country": "Finland",
+          "code": "FI",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 41,
+              "previousRank": 41,
+              "peakRank": 17,
+              "appearances": 155,
+              "streams": 14883
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 98,
+              "previousRank": 129,
+              "peakRank": 27,
+              "appearances": 97,
+              "streams": 8650
+            }
+          ]
+        },
+        "FR": {
+          "country": "France",
+          "code": "FR",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 128,
+              "previousRank": 124,
+              "peakRank": 110,
+              "appearances": 92,
+              "streams": 77152
+            }
+          ]
+        },
+        "DE": {
+          "country": "Germany",
+          "code": "DE",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 13,
+              "previousRank": 14,
+              "peakRank": 3,
+              "appearances": 138,
+              "streams": 160399
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 91,
+              "previousRank": 90,
+              "peakRank": 7,
+              "appearances": 103,
+              "streams": 88220
+            }
+          ]
+        },
+        "GR": {
+          "country": "Greece",
+          "code": "GR",
+          "status": "success",
+          "tracks": []
+        },
+        "GT": {
+          "country": "Guatemala",
+          "code": "GT",
+          "status": "success",
+          "tracks": []
+        },
+        "HN": {
+          "country": "Honduras",
+          "code": "HN",
+          "status": "success",
+          "tracks": []
+        },
+        "HK": {
+          "country": "Hong Kong",
+          "code": "HK",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 63,
+              "previousRank": 69,
+              "peakRank": 13,
+              "appearances": 109,
+              "streams": 5879
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 89,
+              "previousRank": 101,
+              "peakRank": 32,
+              "appearances": 119,
+              "streams": 5263
+            }
+          ]
+        },
+        "HU": {
+          "country": "Hungary",
+          "code": "HU",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 113,
+              "previousRank": 114,
+              "peakRank": 59,
+              "appearances": 140,
+              "streams": 8779
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 172,
+              "previousRank": -1,
+              "peakRank": 55,
+              "appearances": 84,
+              "streams": 7056
+            }
+          ]
+        },
+        "IS": {
+          "country": "Iceland",
+          "code": "IS",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 41,
+              "previousRank": 43,
+              "peakRank": 9,
+              "appearances": 141,
+              "streams": 1450
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 56,
+              "previousRank": 62,
+              "peakRank": 4,
+              "appearances": 96,
+              "streams": 1244
+            }
+          ]
+        },
+        "IN": {
+          "country": "India",
+          "code": "IN",
+          "status": "success",
+          "tracks": []
+        },
+        "ID": {
+          "country": "Indonesia",
+          "code": "ID",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 125,
+              "previousRank": 117,
+              "peakRank": 85,
+              "appearances": 101,
+              "streams": 228185
+            }
+          ]
+        },
+        "IE": {
+          "country": "Ireland",
+          "code": "IE",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 27,
+              "previousRank": 26,
+              "peakRank": 11,
+              "appearances": 157,
+              "streams": 18255
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 49,
+              "previousRank": 56,
+              "peakRank": 6,
+              "appearances": 115,
+              "streams": 13769
+            }
+          ]
+        },
+        "IL": {
+          "country": "Israel",
+          "code": "IL",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 162,
+              "previousRank": 175,
+              "peakRank": 48,
+              "appearances": 103,
+              "streams": 8857
+            }
+          ]
+        },
+        "IT": {
+          "country": "Italy",
+          "code": "IT",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 108,
+              "previousRank": 119,
+              "peakRank": 89,
+              "appearances": 72,
+              "streams": 53563
+            }
+          ]
+        },
+        "JP": {
+          "country": "Japan",
+          "code": "JP",
+          "status": "success",
+          "tracks": []
+        },
+        "KZ": {
+          "country": "Kazakhstan",
+          "code": "KZ",
+          "status": "success",
+          "tracks": []
+        },
+        "LV": {
+          "country": "Latvia",
+          "code": "LV",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 26,
+              "previousRank": 19,
+              "peakRank": 7,
+              "appearances": 159,
+              "streams": 2456
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 53,
+              "previousRank": 51,
+              "peakRank": 5,
+              "appearances": 112,
+              "streams": 2083
+            }
+          ]
+        },
+        "LT": {
+          "country": "Lithuania",
+          "code": "LT",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 47,
+              "previousRank": 50,
+              "peakRank": 6,
+              "appearances": 114,
+              "streams": 3121
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 60,
+              "previousRank": 58,
+              "peakRank": 17,
+              "appearances": 158,
+              "streams": 2822
+            }
+          ]
+        },
+        "LU": {
+          "country": "Luxembourg",
+          "code": "LU",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 30,
+              "previousRank": -1,
+              "peakRank": 10,
+              "appearances": 83,
+              "streams": 1046
+            }
+          ]
+        },
+        "MY": {
+          "country": "Malaysia",
+          "code": "MY",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 16,
+              "previousRank": 17,
+              "peakRank": 6,
+              "appearances": 148,
+              "streams": 54621
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 43,
+              "previousRank": 46,
+              "peakRank": 7,
+              "appearances": 113,
+              "streams": 37869
+            }
+          ]
+        },
+        "MX": {
+          "country": "Mexico",
+          "code": "MX",
+          "status": "success",
+          "tracks": []
+        },
+        "MA": {
+          "country": "Morocco",
+          "code": "MA",
+          "status": "success",
+          "tracks": []
+        },
+        "NL": {
+          "country": "Netherlands",
+          "code": "NL",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 25,
+              "previousRank": 24,
+              "peakRank": 19,
+              "appearances": 130,
+              "streams": 53897
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 124,
+              "previousRank": 123,
+              "peakRank": 30,
+              "appearances": 105,
+              "streams": 28323
+            }
+          ]
+        },
+        "NZ": {
+          "country": "New Zealand",
+          "code": "NZ",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 15,
+              "previousRank": 17,
+              "peakRank": 3,
+              "appearances": 116,
+              "streams": 15931
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 17,
+              "previousRank": 14,
+              "peakRank": 5,
+              "appearances": 157,
+              "streams": 15740
+            }
+          ]
+        },
+        "NI": {
+          "country": "Nicaragua",
+          "code": "NI",
+          "status": "success",
+          "tracks": []
+        },
+        "NG": {
+          "country": "Nigeria",
+          "code": "NG",
+          "status": "success",
+          "tracks": []
+        },
+        "NO": {
+          "country": "Norway",
+          "code": "NO",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 24,
+              "previousRank": 29,
+              "peakRank": 14,
+              "appearances": 136,
+              "streams": 20397
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 51,
+              "previousRank": 61,
+              "peakRank": 6,
+              "appearances": 110,
+              "streams": 14042
+            }
+          ]
+        },
+        "PK": {
+          "country": "Pakistan",
+          "code": "PK",
+          "status": "success",
+          "tracks": []
+        },
+        "PA": {
+          "country": "Panama",
+          "code": "PA",
+          "status": "success",
+          "tracks": []
+        },
+        "PY": {
+          "country": "Paraguay",
+          "code": "PY",
+          "status": "success",
+          "tracks": []
+        },
+        "PE": {
+          "country": "Peru",
+          "code": "PE",
+          "status": "success",
+          "tracks": []
+        },
+        "PH": {
+          "country": "Philippines",
+          "code": "PH",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 30,
+              "previousRank": 30,
+              "peakRank": 2,
+              "appearances": 152,
+              "streams": 357689
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 82,
+              "previousRank": 73,
+              "peakRank": 14,
+              "appearances": 113,
+              "streams": 213156
+            }
+          ]
+        },
+        "PL": {
+          "country": "Poland",
+          "code": "PL",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 40,
+              "previousRank": 41,
+              "peakRank": 18,
+              "appearances": 150,
+              "streams": 70462
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 133,
+              "previousRank": 156,
+              "peakRank": 13,
+              "appearances": 105,
+              "streams": 44463
+            }
+          ]
+        },
+        "PT": {
+          "country": "Portugal",
+          "code": "PT",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 110,
+              "previousRank": 109,
+              "peakRank": 23,
+              "appearances": 124,
+              "streams": 14574
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 122,
+              "previousRank": 129,
+              "peakRank": 17,
+              "appearances": 111,
+              "streams": 13779
+            }
+          ]
+        },
+        "RO": {
+          "country": "Romania",
+          "code": "RO",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 163,
+              "previousRank": 151,
+              "peakRank": 32,
+              "appearances": 155,
+              "streams": 7441
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 195,
+              "previousRank": -1,
+              "peakRank": 16,
+              "appearances": 99,
+              "streams": 6820
+            }
+          ]
+        },
+        "SA": {
+          "country": "Saudi Arabia",
+          "code": "SA",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 57,
+              "previousRank": 59,
+              "peakRank": 11,
+              "appearances": 142,
+              "streams": 6794
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 106,
+              "previousRank": 133,
+              "peakRank": 12,
+              "appearances": 115,
+              "streams": 5226
+            }
+          ]
+        },
+        "SG": {
+          "country": "Singapore",
+          "code": "SG",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 5,
+              "previousRank": 5,
+              "peakRank": 1,
+              "appearances": 157,
+              "streams": 25870
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 11,
+              "previousRank": 11,
+              "peakRank": 1,
+              "appearances": 118,
+              "streams": 21059
+            }
+          ]
+        },
+        "SK": {
+          "country": "Slovakia",
+          "code": "SK",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 4,
+              "previousRank": 5,
+              "peakRank": 2,
+              "appearances": 161,
+              "streams": 15558
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 18,
+              "previousRank": 19,
+              "peakRank": 3,
+              "appearances": 118,
+              "streams": 10512
+            }
+          ]
+        },
+        "ZA": {
+          "country": "South Africa",
+          "code": "ZA",
+          "status": "success",
+          "tracks": []
+        },
+        "KR": {
+          "country": "South Korea",
+          "code": "KR",
+          "status": "success",
+          "tracks": []
+        },
+        "ES": {
+          "country": "Spain",
+          "code": "ES",
+          "status": "success",
+          "tracks": []
+        },
+        "SE": {
+          "country": "Sweden",
+          "code": "SE",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 29,
+              "previousRank": 27,
+              "peakRank": 20,
+              "appearances": 125,
+              "streams": 32239
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 57,
+              "previousRank": 56,
+              "peakRank": 6,
+              "appearances": 107,
+              "streams": 24697
+            }
+          ]
+        },
+        "CH": {
+          "country": "Switzerland",
+          "code": "CH",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 27,
+              "previousRank": 27,
+              "peakRank": 8,
+              "appearances": 141,
+              "streams": 14044
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 110,
+              "previousRank": 117,
+              "peakRank": 7,
+              "appearances": 105,
+              "streams": 8813
+            }
+          ]
+        },
+        "TW": {
+          "country": "Taiwan",
+          "code": "TW",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 152,
+              "previousRank": 165,
+              "peakRank": 28,
+              "appearances": 88,
+              "streams": 15487
+            }
+          ]
+        },
+        "TH": {
+          "country": "Thailand",
+          "code": "TH",
+          "status": "success",
+          "tracks": []
+        },
+        "TR": {
+          "country": "Turkey",
+          "code": "TR",
+          "status": "success",
+          "tracks": []
+        },
+        "AE": {
+          "country": "UAE",
+          "code": "AE",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 17,
+              "previousRank": 14,
+              "peakRank": 1,
+              "appearances": 154,
+              "streams": 5556
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 20,
+              "previousRank": 34,
+              "peakRank": 1,
+              "appearances": 116,
+              "streams": 5359
+            }
+          ]
+        },
+        "UA": {
+          "country": "Ukraine",
+          "code": "UA",
+          "status": "success",
+          "tracks": []
+        },
+        "GB": {
+          "country": "United Kingdom",
+          "code": "GB",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 23,
+              "previousRank": 25,
+              "peakRank": 8,
+              "appearances": 157,
+              "streams": 146030
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 30,
+              "previousRank": 29,
+              "peakRank": 4,
+              "appearances": 117,
+              "streams": 132706
+            }
+          ]
+        },
+        "UY": {
+          "country": "Uruguay",
+          "code": "UY",
+          "status": "success",
+          "tracks": []
+        },
+        "US": {
+          "country": "USA",
+          "code": "US",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 11,
+              "previousRank": 14,
+              "peakRank": 1,
+              "appearances": 117,
+              "streams": 641327
+            },
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 17,
+              "previousRank": 17,
+              "peakRank": 7,
+              "appearances": 154,
+              "streams": 546221
+            }
+          ]
+        },
+        "VE": {
+          "country": "Venezuela",
+          "code": "VE",
+          "status": "success",
+          "tracks": []
+        },
+        "VN": {
+          "country": "Vietnam",
+          "code": "VN",
+          "status": "success",
+          "tracks": []
+        }
+      }
+    }
+  ]
+}

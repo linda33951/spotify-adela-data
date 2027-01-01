@@ -53,6 +53,9 @@ jobs:
       - name: Collect audience statistics
         run: npx tsx scripts/collect-audience.ts
 
+      - name: Collect Spotify chart coverage
+        run: npx tsx scripts/collect-charts.ts
+
       - name: Remove temporary snapshot
         run: rm -f data/previous-playlist.json
 
@@ -68,6 +71,8 @@ jobs:
           git add website/public/data/biggest.json
           git add website/public/data/audience.json
           git add website/public/data/audience-history.json
+          git add data/chart-coverage.json
+          git add website/public/data/chart-coverage.json
 
           if git diff --cached --quiet; then
             echo "No changes to commit."

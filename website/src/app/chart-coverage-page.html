@@ -1,0 +1,264 @@
+
+<div class="coverage-page">
+
+  <header class="coverage-header">
+    <a class="back-link" href="./">
+      <span>←</span> Back to overview
+    </a>
+
+    <div class="header-label">ADÉLA · SPOTIFY STATISTICS</div>
+
+    <div class="header-decoration">♡</div>
+  </header>
+
+  <main class="coverage-main">
+
+    <section class="hero-section">
+      <div class="hero-copy">
+        <span class="eyebrow">AROUND THE WORLD</span>
+        <h1>Global Chart <span>Coverage</span></h1>
+        <p>
+          Explore ADÉLA's presence on Spotify's Daily Top 200
+          across countries around the world.
+        </p>
+      </div>
+
+      <div class="hero-decoration">
+        <span class="globe-symbol">◎</span>
+        <span class="hero-decoration-text">MUSIC HAS NO BORDERS</span>
+      </div>
+    </section>
+
+    <div *ngIf="loading" class="loading-panel">
+      <span class="loading-heart">♡</span>
+      Loading global chart data...
+    </div>
+
+    <div *ngIf="error" class="error-panel">
+      {{ error }}
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">COUNTRIES CHECKED</span>
+          <strong>{{ availableCountryCount }}</strong>
+          <span class="stat-note">Successfully collected</span>
+        </article>
+
+        <article class="stat-card featured">
+          <span class="stat-label">COUNTRIES CHARTING</span>
+          <strong>{{ countriesWithChartEntriesCount }}</strong>
+          <span class="stat-note">With at least one ADÉLA track</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">CHART ENTRIES</span>
+          <strong>{{ totalChartEntries }}</strong>
+          <span class="stat-note">Across selected countries</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">BEST POSITION</span>
+          <strong>{{ bestPosition === null ? '—' : '#' + bestPosition }}</strong>
+          <span class="stat-note">Best selected chart position</span>
+        </article>
+      </section>
+
+      <section class="filter-panel">
+        <div class="filter-heading">
+          <span class="eyebrow">EXPLORE THE DATA</span>
+          <h2>Chart filters <span>✧</span></h2>
+        </div>
+
+        <div class="filters">
+          <label>
+            <span>CHART DATE</span>
+            <select [(ngModel)]="selectedDate" (ngModelChange)="onDateChange()">
+              <option *ngFor="let snapshot of snapshots" [value]="snapshot.date">
+                {{ formatDate(snapshot.date) }}
+              </option>
+            </select>
+          </label>
+
+          <label>
+            <span>SONG</span>
+            <select [(ngModel)]="selectedTrackId" (ngModelChange)="onTrackChange()">
+              <option value="all">All ADÉLA tracks</option>
+              <option *ngFor="let track of tracks" [value]="track.id">
+                {{ track.name }}
+              </option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filter-caption">
+          Showing {{ selectedTrackName }} on {{ selectedDateLabel }}.
+        </div>
+      </section>
+
+      <section class="map-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">THE WORLD IN NUMBERS</span>
+            <h2>Where the music charts <span>♡</span></h2>
+            <p>Each country is coloured by its best position.</p>
+          </div>
+
+          <span class="date-pill">{{ selectedDateLabel }}</span>
+        </div>
+
+        <div class="map-card">
+          <svg
+            class="world-map"
+            viewBox="0 0 960 500"
+            role="img"
+            aria-label="World map showing ADÉLA Spotify chart positions"
+          >
+            <path
+              *ngFor="let country of mapCountries"
+              [attr.d]="country.path"
+              [attr.fill]="country.fill"
+              [class.map-country-selected]="country.code === selectedCountryCode"
+              [class.map-country-clickable]="!!country.code"
+              (click)="selectCountry(country.code)"
+            >
+              <title>
+                {{ country.name }} — {{ country.rank === null ? 'No entry for selected song' : 'Best position #' + country.rank }}
+              </title>
+            </path>
+          </svg>
+
+          <div class="map-legend">
+            <span class="legend-title">BEST POSITION</span>
+
+            <span><i class="legend-color rank-one"></i> #1</span>
+            <span><i class="legend-color rank-ten"></i> #2–10</span>
+            <span><i class="legend-color rank-fifty"></i> #11–50</span>
+            <span><i class="legend-color rank-hundred"></i> #51–100</span>
+            <span><i class="legend-color rank-two-hundred"></i> #101–200</span>
+            <span><i class="legend-color no-entry"></i> No entry</span>
+          </div>
+
+          <p class="map-footnote">
+            Countries without a matching chart entry are shown in grey.
+            Select a coloured country to see its chart details.
+          </p>
+        </div>
+      </section>
+
+      <section class="country-section">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">COUNTRY-BY-COUNTRY</span>
+            <h2>Chart rankings <span>✦</span></h2>
+            <p>Every ADÉLA song found in the selected charts.</p>
+          </div>
+
+          <span class="country-count">
+            {{ countriesWithEntries.length }} COUNTRIES
+          </span>
+        </div>
+
+        <div class="country-layout">
+
+          <div class="country-list-card">
+            <div class="country-list-heading">
+              <strong>COUNTRY</strong>
+              <strong>BEST POSITION</strong>
+            </div>
+
+            <button
+              type="button"
+              class="country-row"
+              *ngFor="let country of countryRows"
+              [class.active]="country.code === selectedCountryCode"
+              (click)="selectCountry(country.code)"
+            >
+              <span class="country-name">
+                <span class="country-dot"></span>
+                {{ country.country }}
+                <small>{{ getCountryTrackCount(country) }} track(s)</small>
+              </span>
+
+              <span class="country-position">
+                #{{ getCountryBestRank(country) }}
+              </span>
+            </button>
+
+            <div *ngIf="countryRows.length === 0" class="empty-state">
+              No ADÉLA tracks were found for the selected filters.
+            </div>
+          </div>
+
+          <div class="country-detail-card">
+            <ng-container *ngIf="selectedCountry as country; else chooseCountry">
+              <div class="detail-heading">
+                <div>
+                  <span class="eyebrow">SELECTED COUNTRY</span>
+                  <h3>{{ country.country }}</h3>
+                </div>
+
+                <span class="detail-flag">{{ country.code }}</span>
+              </div>
+
+              <div class="detail-empty" *ngIf="selectedCountryTracks.length === 0">
+                No matching tracks for this selection.
+              </div>
+
+              <div
+                class="song-ranking"
+                *ngFor="let track of selectedCountryTracks"
+              >
+                <img
+                  [src]="track.artwork"
+                  [alt]="track.name"
+                  class="ranking-artwork"
+                >
+
+                <div class="ranking-info">
+                  <strong>{{ track.name }}</strong>
+                  <span>Spotify Daily Top 200</span>
+                </div>
+
+                <div class="ranking-numbers">
+                  <strong>#{{ track.rank }}</strong>
+                  <span>{{ formatNumber(track.streams) }} streams</span>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-template #chooseCountry>
+              <div class="detail-empty">
+                Select a country from the map or list to see its rankings.
+              </div>
+            </ng-template>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="coverage-note">
+        <span class="note-icon">♡</span>
+        <div>
+          <strong>About this chart data</strong>
+          <p>
+            Data is collected from Spotify's Daily Top 200 charts.
+            Historical coverage begins with the first recorded collection
+            and grows as new daily snapshots are added. An unavailable
+            chart is not treated as a country with zero streams.
+          </p>
+        </div>
+      </section>
+
+    </ng-container>
+
+    <footer class="coverage-footer">
+      <span>ADÉLA SPOTIFY STATISTICS</span>
+      <span>Unofficial fan-made project · Twitter: @SpotifyAdelka. Not affiliated with Spotify or ADÉLA</span>
+    </footer>
+
+  </main>
+</div>

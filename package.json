@@ -19,10 +19,15 @@
   },
   "homepage": "https://github.com/linda33951/spotify-adela-data#readme",
   "dependencies": {
-    "playwright": "^1.66.1"
+    "d3-geo": "^3.1.2",
+    "playwright": "^1.66.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }

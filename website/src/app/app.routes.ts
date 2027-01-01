@@ -6,6 +6,7 @@ import { AlbumsPage } from './albums-page';
 import { ShareCard } from './share-card';
 import { AudiencePage } from './audience-page';
 import { ComparisonPage } from './comparison-page';
+import { ChartCoveragePage } from './chart-coverage-page';
 
 export const routes: Routes = [
   {
@@ -35,6 +36,10 @@ export const routes: Routes = [
   {
     path: 'comparison',
     component: ComparisonPage
+  },
+  {
+    path: 'charts',
+    component: ChartCoveragePage
   },
   {
     path: '**',
