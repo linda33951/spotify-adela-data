@@ -536,4 +536,56 @@
     flex-direction: column;
     line-height: 1.7;
   }
+
+
+/* Spotify-style chart movement badges */
+.ranking-numbers .ranking-position {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 9px !important;
+}
+
+.ranking-numbers .ranking-position .rank-movement {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 38px !important;
+  height: 27px !important;
+  padding: 0 7px !important;
+  border-radius: 5px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  font-weight: 850 !important;
+  letter-spacing: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.ranking-numbers .ranking-position .movement-up {
+  color: #a9edc1 !important;
+  background: #245b3d !important;
+}
+
+.ranking-numbers .ranking-position .movement-down {
+  color: #ffc0c8 !important;
+  background: #71313e !important;
+}
+
+.ranking-numbers .ranking-position .movement-same {
+  color: #eeeeee !important;
+  background: #494949 !important;
+}
+
+.ranking-numbers .ranking-position .movement-new {
+  color: #c9d9ff !important;
+  background: #344d79 !important;
+  font-size: 10px !important;
+}
+
+.ranking-numbers .ranking-position .movement-unknown {
+  color: #c5b9bf !important;
+  background: #82747a !important;
+}
+
 }
