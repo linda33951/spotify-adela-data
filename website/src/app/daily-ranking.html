@@ -3,10 +3,14 @@
 
   <header class="ranking-topbar">
     <a routerLink="/" class="back-link">
-      ← Back to overview
+      <span class="back-arrow">←</span>
+      Back to overview
     </a>
 
-    <span>ADÉLA SPOTIFY STATISTICS</span>
+    <div class="topbar-brand">
+      <span class="brand-mark">A</span>
+      <span>ADÉLA <i>STATS</i></span>
+    </div>
   </header>
 
   @if (loading) {
@@ -24,18 +28,31 @@
     <main class="ranking-content">
 
       <section class="ranking-heading">
-        <span class="eyebrow">SOCIAL MEDIA GRAPHICS</span>
-        <h1>Daily Spotify Ranking</h1>
+        <div class="heading-label">
+          <span class="heading-line"></span>
+          <span>THE ADÉLA CHART REPORT</span>
+          <span class="heading-line"></span>
+        </div>
+
+        <h1>Daily <em>Ranking</em></h1>
+
         <p>
-          Discover ADÉLA's daily song rankings, streaming changes
-          and cumulative totals.
+          A closer look at ADÉLA's daily Spotify performance.
         </p>
+
+        <div class="heading-caption">
+          <span>STREAMING DATA</span>
+          <span class="caption-dot">✦</span>
+          <span>DAILY SONG RANKINGS</span>
+          <span class="caption-dot">✦</span>
+          <span>UPDATED REGULARLY</span>
+        </div>
       </section>
 
       <section class="ranking-controls">
 
         <div class="ranking-date-control">
-          <label for="ranking-date">SELECT RANKING DATE</label>
+          <label for="ranking-date">RANKING DATE</label>
 
           <select
             id="ranking-date"
@@ -51,12 +68,12 @@
         </div>
 
         <div class="ranking-count">
-          <span>SONGS INCLUDED</span>
+          <span>SONGS RANKED</span>
           <strong>{{ totalTracks }}</strong>
         </div>
 
         <div class="ranking-count">
-          <span>TOTAL DAILY STREAMS</span>
+          <span>DAILY STREAMS</span>
           <strong>{{ formatNumber(totalDailyStreams) }}</strong>
         </div>
 
@@ -68,17 +85,24 @@
 
           <div class="preview-heading">
             <div>
-              <span class="eyebrow">YOUR GRAPHIC</span>
-              <h2>Daily ranking preview</h2>
+              <span class="eyebrow">THE SHAREABLE EDITION</span>
+              <h2>Your ranking graphic</h2>
+              <p>Designed for your timeline. Ready to share.</p>
             </div>
 
-            <span class="preview-size">HIGH-RESOLUTION PNG</span>
+            <span class="preview-size">
+              <span class="preview-dot"></span>
+              HIGH-RESOLUTION PNG
+            </span>
           </div>
 
           <div class="canvas-wrapper">
-            <canvas
-              #rankingCanvas
-            ></canvas>
+            <canvas #rankingCanvas></canvas>
+          </div>
+
+          <div class="canvas-caption">
+            <span>ADÉLA DAILY STREAMING REPORT</span>
+            <span>{{ formatDate(selectedDate) }}</span>
           </div>
 
         </section>
@@ -86,23 +110,26 @@
         <section class="ranking-summary">
 
           <div class="summary-card">
-            <span>TRACKS RANKED</span>
+            <span class="summary-label">TRACKS RANKED</span>
             <strong>{{ totalTracks }}</strong>
+            <small>SONGS WITH AVAILABLE DATA</small>
           </div>
 
-          <div class="summary-card">
-            <span>TOTAL DAILY STREAMS</span>
+          <div class="summary-card featured">
+            <span class="summary-label">TOTAL DAILY STREAMS</span>
             <strong>{{ formatNumber(totalDailyStreams) }}</strong>
+            <small>COMBINED DAILY STREAMS</small>
           </div>
 
           <div class="summary-card">
-            <span>{{ movementLabel }}</span>
+            <span class="summary-label">{{ movementLabel }}</span>
             <strong
               [class.positive]="totalStreamDifference > 0"
               [class.negative]="totalStreamDifference < 0"
             >
               {{ formatSignedNumber(totalStreamDifference) }}
             </strong>
+            <small>{{ tracksWithChanges }} TRACKS WITH COMPARABLE DATA</small>
           </div>
 
         </section>
@@ -111,11 +138,11 @@
 
           <div class="table-heading">
             <div>
-              <span class="eyebrow">SONG PERFORMANCE</span>
-              <h2>Daily positions</h2>
+              <span class="eyebrow">TRACK-BY-TRACK BREAKDOWN</span>
+              <h2>The song leaderboard</h2>
             </div>
 
-            <span>{{ formatDate(selectedDate) }}</span>
+            <span class="table-date">{{ formatDate(selectedDate) }}</span>
           </div>
 
           <div class="table-scroll">
@@ -136,7 +163,7 @@
                 @for (row of ranking; track row.track.id) {
                   <tr>
                     <td class="rank-number">
-                      {{ row.rank }}
+                      <span>{{ row.rank.toString().padStart(2, '0') }}</span>
                     </td>
 
                     <td>
@@ -159,7 +186,7 @@
                       <span>{{ row.track.name }}</span>
                     </td>
 
-                    <td class="number-cell">
+                    <td class="number-cell daily-cell">
                       {{ formatNumber(row.dailyStreams) }}
                     </td>
 
@@ -196,25 +223,39 @@
             </table>
           </div>
 
+          <div class="table-legend">
+            <span><i class="legend-up">↑</i> Positions gained</span>
+            <span><i class="legend-down">↓</i> Positions lost</span>
+            <span><i class="legend-new">NEW</i> First chart appearance</span>
+          </div>
+
         </section>
 
-        <div class="ranking-actions">
+        <section class="ranking-actions">
+          <div class="download-copy">
+            <span class="eyebrow">READY FOR YOUR TIMELINE?</span>
+            <strong>Share ADÉLA's daily performance.</strong>
+            <small>Download the full-resolution ranking graphic.</small>
+          </div>
+
           <button
             type="button"
             class="download-button"
             (click)="downloadRanking()"
             [disabled]="rendering"
           >
-            ↓ Download ranking PNG
+            <span class="download-icon">↓</span>
+            {{ rendering ? 'Preparing graphic...' : 'Download PNG' }}
           </button>
-
-          <a routerLink="/" class="back-button">
-            Back to overview
-          </a>
-        </div>
+        </section>
 
         <footer class="ranking-footer">
-          ADÉLA SPOTIFY STATISTICS · TWITTER @SpotifyAdelka
+          <div class="footer-brand">
+            <span class="footer-mark">A</span>
+            <span>ADÉLA <i>SPOTIFY STATISTICS</i></span>
+          </div>
+
+          <span class="footer-social">TWITTER / X · @SpotifyAdelka</span>
         </footer>
 
       } @else {

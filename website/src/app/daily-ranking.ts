@@ -184,7 +184,6 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
 
     const previousDate = this.getPreviousDate(this.selectedDate);
 
-    // Calculate yesterday's ranking independently.
     const previousRanking = this.historicalTracks
       .map(track => {
         const day = track.dailyStreams.find(
@@ -270,7 +269,7 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
 
       const previousRank = previousPositions.get(track.id);
 
-      rows.push({
+      const row: RankingRow = {
         rank: 0,
         movement: '—',
         movementType: 'unknown',
@@ -279,40 +278,25 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
         totalStreams: track.playcount ?? 0,
         changePercent,
         streamDifference: difference
-      });
-
-      const row = rows[rows.length - 1];
+      };
 
       if (previousRank !== undefined) {
-        if (previousRank > 0) {
-          const movement = previousRank - (rows.length);
-
-          if (movement > 0) {
-            row.movement = `↑ ${movement}`;
-            row.movementType = 'up';
-          } else if (movement < 0) {
-            row.movement = `↓ ${Math.abs(movement)}`;
-            row.movementType = 'down';
-          } else {
-            row.movement = '—';
-            row.movementType = 'same';
-          }
-        }
+        row.movement = '—';
+        row.movementType = 'same';
       } else if (firstDate === this.selectedDate) {
         row.movement = 'NEW';
         row.movementType = 'new';
       }
+
+      rows.push(row);
     }
 
     rows.sort((a, b) => b.dailyStreams - a.dailyStreams);
 
-    // Assign today's positions and correct movement using final positions.
-    const previousPositionMap = new Map(previousPositions);
-
     rows.forEach((row, index) => {
       row.rank = index + 1;
 
-      const previousRank = previousPositionMap.get(row.track.id);
+      const previousRank = previousPositions.get(row.track.id);
 
       if (previousRank !== undefined) {
         const movement = previousRank - row.rank;
@@ -389,176 +373,218 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
     this.rendering = true;
 
     const width = 1800;
-    const headerHeight = 350;
-    const rowHeight = 47;
-    const footerHeight = 190;
+    const headerHeight = 390;
+    const tableHeaderHeight = 62;
+    const rowHeight = 58;
+    const footerHeight = 175;
+
     const height =
       headerHeight +
+      tableHeaderHeight +
       this.ranking.length * rowHeight +
       footerHeight;
 
     canvas.width = width;
     canvas.height = height;
 
-    // Background.
-    ctx.fillStyle = '#fbf7f8';
+    // Colour palette: cherry, burgundy, rose and ivory.
+    const colors = {
+      burgundy: '#35101D',
+      cherry: '#641D35',
+      rose: '#B76C80',
+      paleRose: '#E8C6CD',
+      ivory: '#F7F0E9',
+      white: '#FFFCF8',
+      text: '#45232E',
+      muted: '#987D80',
+      green: '#477C62',
+      red: '#B44E68',
+      lavender: '#A18AAB'
+    };
+
+    // Main ivory background.
+    ctx.fillStyle = colors.ivory;
     ctx.fillRect(0, 0, width, height);
 
-    // Header background.
-    const gradient = ctx.createLinearGradient(0, 0, width, 300);
-    gradient.addColorStop(0, '#4a3150');
-    gradient.addColorStop(1, '#795d80');
+    // Header gradient.
+    const gradient = ctx.createLinearGradient(0, 0, width, 350);
+    gradient.addColorStop(0, colors.burgundy);
+    gradient.addColorStop(0.58, colors.cherry);
+    gradient.addColorStop(1, '#813A50');
 
     ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, 300);
+    ctx.fillRect(0, 0, width, headerHeight);
 
-    // Decorative circles.
-    ctx.globalAlpha = 0.08;
-    ctx.fillStyle = '#ffffff';
+    // Decorative editorial shapes.
+    ctx.globalAlpha = 0.10;
+    ctx.fillStyle = '#FFFFFF';
+
     ctx.beginPath();
-    ctx.arc(1580, 20, 280, 0, Math.PI * 2);
+    ctx.arc(1600, 45, 280, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(100, 300, 180, 0, Math.PI * 2);
+    ctx.arc(1740, 315, 175, 0, Math.PI * 2);
     ctx.fill();
+
     ctx.globalAlpha = 1;
+
+    // Thin rose accent.
+    ctx.fillStyle = colors.paleRose;
+    ctx.fillRect(75, 58, 58, 5);
 
     // Branding.
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#e8d7e9';
-    ctx.font = 'bold 23px Arial';
-    ctx.fillText('ADÉLA SPOTIFY STATISTICS', 75, 75);
+    ctx.fillStyle = colors.paleRose;
+    ctx.font = 'bold 21px Arial';
+    ctx.fillText('ADÉLA  /  SPOTIFY STATISTICS', 75, 105);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 68px Georgia';
-    ctx.fillText('DAILY RANKING', 75, 160);
+    // Main title.
+    ctx.fillStyle = colors.white;
+    ctx.font = 'bold 76px Georgia';
+    ctx.fillText('DAILY RANKING', 72, 205);
 
-    ctx.fillStyle = '#f0dfee';
-    ctx.font = '25px Arial';
+    // Subtitle.
+    ctx.fillStyle = '#F0DDE0';
+    ctx.font = '22px Arial';
     ctx.fillText(
-      `TOP ${this.totalTracks} SONGS  ·  SPOTIFY DAILY STREAMS`,
+      'THE DAILY STREAMING REPORT',
       78,
-      210
+      252
     );
 
-    ctx.fillStyle = '#ffffff';
-    ctx.globalAlpha = 0.85;
-    ctx.font = '23px Arial';
-    ctx.fillText(this.formatDate(this.selectedDate), 78, 255);
-    ctx.globalAlpha = 1;
-
-    // Summary badges.
+    // Date pill.
     ctx.fillStyle = 'rgba(255,255,255,0.13)';
-    this.roundRect(ctx, 1120, 85, 270, 135, 18);
-    this.roundRect(ctx, 1415, 85, 300, 135, 18);
+    this.roundRect(ctx, 75, 282, 340, 52, 12);
 
-    ctx.fillStyle = '#ead9ec';
+    ctx.fillStyle = colors.white;
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText(this.formatDate(this.selectedDate).toUpperCase(), 96, 315);
+
+    // Summary panel: daily streams.
+    ctx.fillStyle = 'rgba(255,255,255,0.11)';
+    this.roundRect(ctx, 1050, 105, 300, 175, 18);
+
+    ctx.fillStyle = colors.paleRose;
     ctx.font = 'bold 17px Arial';
-    ctx.fillText('TOTAL DAILY STREAMS', 1145, 125);
-    ctx.fillText('NET DAILY CHANGE', 1440, 125);
+    ctx.fillText('TOTAL DAILY STREAMS', 1080, 151);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 38px Arial';
+    ctx.fillStyle = colors.white;
+    ctx.font = 'bold 40px Arial';
     ctx.fillText(
       this.formatNumber(this.totalDailyStreams),
-      1145,
-      180
+      1080,
+      213
     );
+
+    ctx.fillStyle = '#E8C6CD';
+    ctx.font = '16px Arial';
+    ctx.fillText(`${this.totalTracks} SONGS RANKED`, 1080, 249);
+
+    // Summary panel: net difference.
+    ctx.fillStyle = 'rgba(255,255,255,0.11)';
+    this.roundRect(ctx, 1380, 105, 345, 175, 18);
+
+    ctx.fillStyle = colors.paleRose;
+    ctx.font = 'bold 17px Arial';
+    ctx.fillText('NET DAILY CHANGE', 1410, 151);
 
     const differenceColor =
       this.totalStreamDifference > 0
-        ? '#c9f2d7'
+        ? '#BDE6C9'
         : this.totalStreamDifference < 0
-          ? '#ffd1dc'
-          : '#ffffff';
+          ? '#FFC4D0'
+          : colors.white;
 
     ctx.fillStyle = differenceColor;
+    ctx.font = 'bold 40px Arial';
     ctx.fillText(
       this.formatSignedNumber(this.totalStreamDifference),
-      1440,
-      180
+      1410,
+      213
     );
 
-    // Table heading.
-    const tableTop = 350;
+    ctx.fillStyle = '#E8C6CD';
+    ctx.font = '16px Arial';
+    ctx.fillText(
+      `${this.tracksWithChanges} TRACKS WITH COMPARABLE DATA`,
+      1410,
+      249
+    );
 
-    ctx.fillStyle = '#eee5ed';
-    ctx.fillRect(0, tableTop, width, 48);
+    // Table header.
+    const tableTop = headerHeight;
 
-    ctx.font = 'bold 17px Arial';
-    ctx.fillStyle = '#856d87';
+    ctx.fillStyle = colors.burgundy;
+    ctx.fillRect(0, tableTop, width, tableHeaderHeight);
+
+    ctx.font = 'bold 16px Arial';
+    ctx.fillStyle = '#E8C6CD';
 
     ctx.textAlign = 'left';
-    ctx.fillText('#', 75, tableTop + 30);
-    ctx.fillText('MOVEMENT', 145, tableTop + 30);
-    ctx.fillText('SONG', 330, tableTop + 30);
+    ctx.fillText('RANK', 75, tableTop + 38);
+    ctx.fillText('MOVEMENT', 170, tableTop + 38);
+    ctx.fillText('SONG', 360, tableTop + 38);
 
     ctx.textAlign = 'right';
-    ctx.fillText('DAILY STREAMS', 1000, tableTop + 30);
-    ctx.fillText('TOTAL STREAMS', 1230, tableTop + 30);
-    ctx.fillText('CHANGE %', 1450, tableTop + 30);
-    ctx.fillText('STREAM DIFFERENCE', 1720, tableTop + 30);
+    ctx.fillText('DAILY STREAMS', 1000, tableTop + 38);
+    ctx.fillText('TOTAL STREAMS', 1240, tableTop + 38);
+    ctx.fillText('CHANGE %', 1470, tableTop + 38);
+    ctx.fillText('STREAM DIFFERENCE', 1725, tableTop + 38);
 
     // Ranking rows.
     this.ranking.forEach((row, index) => {
-      const y = tableTop + 48 + index * rowHeight;
+      const y = tableTop + tableHeaderHeight + index * rowHeight;
+      const textY = y + 37;
 
       ctx.fillStyle = index % 2 === 0
-        ? '#fffdfd'
-        : '#f8f1f6';
+        ? colors.white
+        : '#F0E6E0';
 
       ctx.fillRect(0, y, width, rowHeight);
 
-      ctx.strokeStyle = '#eee5ed';
+      // Row divider.
+      ctx.strokeStyle = '#E5D6D0';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(65, y + rowHeight);
-      ctx.lineTo(1735, y + rowHeight);
+      ctx.moveTo(70, y + rowHeight);
+      ctx.lineTo(1730, y + rowHeight);
       ctx.stroke();
-
-      const textY = y + 30;
 
       // Rank.
       ctx.textAlign = 'left';
-      ctx.fillStyle = index < 3 ? '#916b98' : '#68586a';
-      ctx.font = 'bold 21px Arial';
-      ctx.fillText(String(row.rank).padStart(2, '0'), 75, textY);
+      ctx.fillStyle = index < 3 ? colors.cherry : colors.text;
+      ctx.font = 'bold 23px Georgia';
+      ctx.fillText(String(row.rank).padStart(2, '0'), 78, textY);
 
       // Movement.
       ctx.font = 'bold 17px Arial';
 
       switch (row.movementType) {
         case 'up':
-          ctx.fillStyle = '#398c68';
+          ctx.fillStyle = colors.green;
           break;
         case 'down':
-          ctx.fillStyle = '#bd657e';
+          ctx.fillStyle = colors.red;
           break;
         case 'new':
-          ctx.fillStyle = '#9874ad';
+          ctx.fillStyle = colors.lavender;
           break;
         default:
-          ctx.fillStyle = '#988a98';
+          ctx.fillStyle = colors.muted;
       }
 
-      ctx.fillText(row.movement, 145, textY);
+      ctx.fillText(row.movement, 170, textY);
 
-      // Song name.
-      ctx.fillStyle = '#554358';
-      ctx.font = 'bold 20px Arial';
-      this.drawFittedText(
-        ctx,
-        row.track.name,
-        330,
-        textY,
-        570
-      );
+      // Song title.
+      ctx.fillStyle = colors.text;
+      ctx.font = 'bold 21px Arial';
+      this.drawFittedText(ctx, row.track.name, 360, textY, 480);
 
       // Daily streams.
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#554358';
-      ctx.font = 'bold 19px Arial';
+      ctx.fillStyle = colors.text;
+      ctx.font = 'bold 20px Arial';
       ctx.fillText(
         this.formatNumber(row.dailyStreams),
         1000,
@@ -566,11 +592,11 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
       );
 
       // Total streams.
-      ctx.fillStyle = '#756778';
+      ctx.fillStyle = '#806B6D';
       ctx.font = '18px Arial';
       ctx.fillText(
         this.formatNumber(row.totalStreams),
-        1230,
+        1240,
         textY
       );
 
@@ -579,21 +605,21 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
 
       if (row.changePercent !== null) {
         ctx.fillStyle = row.changePercent > 0
-          ? '#398c68'
+          ? colors.green
           : row.changePercent < 0
-            ? '#bd657e'
-            : '#887c89';
+            ? colors.red
+            : colors.muted;
 
         const sign = row.changePercent > 0 ? '+' : '';
 
         ctx.fillText(
           `${sign}${row.changePercent.toFixed(2)}%`,
-          1450,
+          1470,
           textY
         );
       } else {
-        ctx.fillStyle = '#aa9eaa';
-        ctx.fillText('—', 1450, textY);
+        ctx.fillStyle = '#B4A4A0';
+        ctx.fillText('—', 1470, textY);
       }
 
       // Absolute stream difference.
@@ -601,62 +627,53 @@ export class DailyRanking implements OnInit, AfterViewInit, OnDestroy {
 
       if (row.streamDifference !== null) {
         ctx.fillStyle = row.streamDifference > 0
-          ? '#398c68'
+          ? colors.green
           : row.streamDifference < 0
-            ? '#bd657e'
-            : '#887c89';
+            ? colors.red
+            : colors.muted;
 
         ctx.fillText(
           this.formatSignedNumber(row.streamDifference),
-          1720,
+          1725,
           textY
         );
       } else {
-        ctx.fillStyle = '#aa9eaa';
-        ctx.fillText('—', 1720, textY);
+        ctx.fillStyle = '#B4A4A0';
+        ctx.fillText('—', 1725, textY);
       }
     });
 
-    // Footer summary.
+    // Footer.
     const footerY =
-      tableTop + 48 + this.ranking.length * rowHeight + 35;
+      tableTop + tableHeaderHeight + this.ranking.length * rowHeight;
 
-    ctx.fillStyle = '#eee5ed';
-    ctx.fillRect(65, footerY, width - 130, 2);
+    ctx.fillStyle = colors.burgundy;
+    ctx.fillRect(0, footerY, width, footerHeight);
+
+    ctx.fillStyle = colors.paleRose;
+    ctx.fillRect(75, footerY + 43, 48, 4);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#806b82';
-    ctx.font = 'bold 18px Arial';
-    ctx.fillText(
-      `${this.totalTracks} TRACKS INCLUDED`,
-      75,
-      footerY + 48
-    );
+    ctx.fillStyle = colors.white;
+    ctx.font = 'bold 21px Georgia';
+    ctx.fillText('ADÉLA SPOTIFY STATISTICS', 75, footerY + 88);
 
-    ctx.fillStyle = '#a18fa0';
-    ctx.font = '17px Arial';
+    ctx.fillStyle = '#D9B9C0';
+    ctx.font = '16px Arial';
     ctx.fillText(
-      'DAILY STREAMING PERFORMANCE',
+      'DAILY STREAMING PERFORMANCE  ·  SOURCE: SPOTIFY',
       75,
-      footerY + 80
+      footerY + 119
     );
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#806b82';
-    ctx.font = 'bold 21px Arial';
-    ctx.fillText(
-      'Twitter: @SpotifyAdelka',
-      1720,
-      footerY + 55
-    );
+    ctx.fillStyle = colors.white;
+    ctx.font = 'bold 23px Arial';
+    ctx.fillText('TWITTER / X', 1725, footerY + 82);
 
-    ctx.fillStyle = '#a18fa0';
-    ctx.font = '16px Arial';
-    ctx.fillText(
-      'ADÉLA SPOTIFY STATISTICS',
-      1720,
-      footerY + 85
-    );
+    ctx.fillStyle = colors.paleRose;
+    ctx.font = 'bold 22px Arial';
+    ctx.fillText('@SpotifyAdelka', 1725, footerY + 116);
 
     ctx.textAlign = 'left';
 
