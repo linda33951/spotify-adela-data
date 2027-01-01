@@ -739,14 +739,14 @@
     flex-direction: column;
   }
 
-  /* Country chart history dots */
+  /* Country chart history indicators */
 
 .country-dot.status-new,
 .country-dot.status-returning {
-  background: #05ad1c;
+  background-color: #25d303 !important;
 }
 
 .country-dot.status-same {
-  background: #929292;
+  background-color: #929292 !important;
 }
 }
