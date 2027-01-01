@@ -1,0 +1,220 @@
+
+<div class="comparison-page">
+
+  <header class="comparison-topbar">
+    <a routerLink="/" class="back-link">
+      <span>←</span>
+      Back to overview
+    </a>
+
+    <span class="topbar-label">ADÉLA · SPOTIFY STATISTICS</span>
+  </header>
+
+  <main class="comparison-main">
+
+    <section class="comparison-hero">
+      <span class="eyebrow">THE MUSIC FACE-OFF</span>
+      <h1>Song <span>Comparison</span> ♡</h1>
+      <p>Two songs. One graph. Compare ADÉLA's daily Spotify performance.</p>
+      <div class="hero-decoration">♫　♡　♫</div>
+    </section>
+
+    <div *ngIf="loading" class="status-message">
+      Loading daily stream history...
+    </div>
+
+    <div *ngIf="!loading && error" class="error-message">
+      {{ error }}
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+
+      <section class="selection-panel">
+
+        <div class="selection-heading">
+          <div>
+            <span class="eyebrow">CHOOSE YOUR SONGS</span>
+            <h2>Who's performing better?</h2>
+          </div>
+          <span class="year-pill">{{ year }}</span>
+        </div>
+
+        <div class="song-selectors">
+
+          <div class="song-selector song-a">
+            <span class="selector-label">SONG ONE</span>
+            <select
+              [(ngModel)]="selectedTrackA"
+              (ngModelChange)="trackChanged()">
+              <option
+                *ngFor="let track of tracks"
+                [value]="track.trackId"
+                [disabled]="track.trackId === selectedTrackB">
+                {{ track.trackName }}
+              </option>
+            </select>
+            <span class="selector-caption">Rose pink line</span>
+          </div>
+
+          <div class="versus">VS</div>
+
+          <div class="song-selector song-b">
+            <span class="selector-label">SONG TWO</span>
+            <select
+              [(ngModel)]="selectedTrackB"
+              (ngModelChange)="trackChanged()">
+              <option
+                *ngFor="let track of tracks"
+                [value]="track.trackId"
+                [disabled]="track.trackId === selectedTrackA">
+                {{ track.trackName }}
+              </option>
+            </select>
+            <span class="selector-caption">Lavender line</span>
+          </div>
+
+        </div>
+
+      </section>
+
+      <section class="result-grid" *ngIf="trackA && trackB">
+
+        <article class="result-card result-a">
+          <span class="result-label">SONG ONE</span>
+          <strong>{{ trackA.trackName }}</strong>
+          <span class="result-number">
+            {{ latestStreamsA === null ? '—' : formatNumber(latestStreamsA) }}
+          </span>
+          <span class="result-caption">Daily streams</span>
+        </article>
+
+        <article class="result-card result-b">
+          <span class="result-label">SONG TWO</span>
+          <strong>{{ trackB.trackName }}</strong>
+          <span class="result-number">
+            {{ latestStreamsB === null ? '—' : formatNumber(latestStreamsB) }}
+          </span>
+          <span class="result-caption">Daily streams</span>
+        </article>
+
+        <article class="result-card winner-card">
+          <span class="result-label">DAILY LEADER</span>
+          <strong>{{ winner }}</strong>
+          <span class="result-number">
+            {{ winnerDescription }}
+          </span>
+          <span class="result-caption">
+            {{ formatFullDate(latestComparisonDate) }}
+          </span>
+        </article>
+
+      </section>
+
+      <section class="chart-panel">
+
+        <div class="chart-heading">
+          <div>
+            <span class="eyebrow">DAILY STREAM HISTORY</span>
+            <h2>Streams over time <span>♡</span></h2>
+            <p>Daily Spotify streams for both selected songs.</p>
+          </div>
+
+          <span class="chart-year">{{ year }}</span>
+        </div>
+
+        <div class="chart-legend">
+          <div>
+            <span class="legend-dot pink-dot"></span>
+            <strong>{{ trackA?.trackName }}</strong>
+          </div>
+          <div>
+            <span class="legend-dot purple-dot"></span>
+            <strong>{{ trackB?.trackName }}</strong>
+          </div>
+        </div>
+
+        <div class="chart-scroll">
+          <svg
+            class="comparison-chart"
+            viewBox="0 0 1000 400"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Daily Spotify streams comparison line graph">
+
+            <g *ngFor="let value of gridValues; let i = index">
+              <line
+                [attr.x1]="75"
+                [attr.x2]="970"
+                [attr.y1]="gridPositions[i]"
+                [attr.y2]="gridPositions[i]"
+                class="grid-line">
+              </line>
+
+              <text
+                x="62"
+                [attr.y]="gridPositions[i] + 5"
+                text-anchor="end"
+                class="axis-label">
+                {{ formatCompact(value) }}
+              </text>
+            </g>
+
+            <path
+              [attr.d]="pathA"
+              class="chart-line line-a">
+            </path>
+
+            <path
+              [attr.d]="pathB"
+              class="chart-line line-b">
+            </path>
+
+            <g *ngFor="let label of dateLabels">
+              <text
+                [attr.x]="label.x"
+                y="380"
+                text-anchor="middle"
+                class="axis-label date-label">
+                {{ label.label }}
+              </text>
+            </g>
+
+          </svg>
+        </div>
+
+        <div class="chart-note">
+          <span>♡</span>
+          Each point represents one day's Spotify streams. Missing historical entries are left as gaps.
+        </div>
+
+      </section>
+
+      <section class="period-panel" *ngIf="trackA && trackB">
+        <div>
+          <span class="eyebrow">HISTORICAL TOTALS</span>
+          <h3>Streams across the available period</h3>
+          <p>Sum of the recorded daily streams, not lifetime Spotify totals.</p>
+        </div>
+
+        <div class="period-values">
+          <div>
+            <span class="period-pink">{{ trackA.trackName }}</span>
+            <strong>{{ formatNumber(totalStreams(trackA)) }}</strong>
+          </div>
+
+          <div>
+            <span class="period-purple">{{ trackB.trackName }}</span>
+            <strong>{{ formatNumber(totalStreams(trackB)) }}</strong>
+          </div>
+        </div>
+      </section>
+
+    </ng-container>
+
+    <footer class="comparison-footer">
+      <span>ADÉLA SPOTIFY STATISTICS</span>
+      <span>Unofficial fan-made project · Not affiliated with Spotify or ADÉLA</span>
+    </footer>
+
+  </main>
+</div>
