@@ -693,6 +693,11 @@
     padding: 12px;
   }
 
+  .history-table th,
+  .history-table td {
+    padding: 12px;
+  }
+}
 
 /* Streaming history chart */
 
@@ -861,6 +866,4 @@
   .chart-caption {
     font-size: 8px;
   }
-}
-
 }
