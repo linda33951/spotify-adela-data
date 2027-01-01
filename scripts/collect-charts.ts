@@ -84,26 +84,6 @@ function getTrackId(uri: string): string {
   return uri.split(":").pop() ?? "";
 }
 
-function getRetryDelay(response?: Response, attempt = 0): number {
-  const retryAfter = response?.headers()["retry-after"];
-
-  if (retryAfter) {
-    const seconds = Number(retryAfter);
-
-    if (Number.isFinite(seconds) && seconds > 0) {
-      return seconds * 1000;
-    }
-
-    const date = Date.parse(retryAfter);
-
-    if (!Number.isNaN(date)) {
-      return Math.max(0, date - Date.now());
-    }
-  }
-
-  return RETRY_BASE_MS * Math.pow(2, attempt);
-}
-
 async function captureChart(
   page: Page,
   countryCode: string
@@ -171,12 +151,10 @@ async function captureChartWithRetries(
 }
 
 function getChartEntries(chart: any): any[] | null {
-  // Current Spotify response: entries are at the root.
   if (Array.isArray(chart?.entries)) {
     return chart.entries;
   }
 
-  // Older response structure: support it as a fallback.
   const oldEntries =
     chart?.displayChart?.chartMetadata?.dimensions?.entries;
 
@@ -244,7 +222,7 @@ function saveDebugResponse(
 }
 
 async function main(): Promise<void> {
-  console.log("Starting ADÉLA country chart collection...");
+  console.log("Starting ADÉLA chart collection...");
 
   if (!fs.existsSync("auth/spotify-state.json")) {
     throw new Error("Spotify session file is missing.");
@@ -293,11 +271,12 @@ async function main(): Promise<void> {
       throw new Error("Spotify did not provide a country list.");
     }
 
-    console.log(`Found ${countries.length} countries.`);
-
     const date =
       globalChart.displayChart?.date ??
       new Date().toISOString().slice(0, 10);
+
+    console.log(`Found ${countries.length} countries.`);
+    console.log(`Global chart date: ${date}`);
 
     let previous: CoverageData | undefined;
 
@@ -317,6 +296,53 @@ async function main(): Promise<void> {
         ? { ...previousSnapshot.countries }
         : {}
     };
+
+    // Collect the Global chart first.
+    console.log("[GLOBAL] Global Spotify chart...");
+
+    try {
+      const globalTracks = extractTracks(
+        globalChart,
+        artistTrackIds
+      );
+
+      snapshot.countries["GLOBAL"] = {
+        country: "Global",
+        code: "GLOBAL",
+        status: "success",
+        tracks: globalTracks
+      };
+
+      console.log(
+        `  Success — ${globalTracks.length} ADÉLA track(s) found.`
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : String(error);
+
+      saveDebugResponse("GLOBAL", globalChart);
+
+      const previousGlobal =
+        snapshot.countries["GLOBAL"];
+
+      if (previousGlobal?.status === "success") {
+        console.log(
+          `  Failed — ${message}. Keeping previous successful data.`
+        );
+      } else {
+        snapshot.countries["GLOBAL"] = {
+          country: "Global",
+          code: "GLOBAL",
+          status: "failed",
+          tracks: [],
+          error: message
+        };
+
+        console.log(`  Failed — ${message}`);
+      }
+    }
 
     let successful = 0;
     let unavailable = 0;
@@ -405,6 +431,15 @@ async function main(): Promise<void> {
       }
     }
 
+    // Global is always the first item in the available chart list.
+    const countriesAvailable: CountryFilter[] = [
+      {
+        code: "GLOBAL",
+        readableName: "Global"
+      },
+      ...countries
+    ];
+
     const snapshots = [
       ...existingSnapshots.filter(item => item.date !== date),
       snapshot
@@ -413,7 +448,7 @@ async function main(): Promise<void> {
     const output: CoverageData = {
       artistId: ARTIST_ID,
       updatedAt: new Date().toISOString(),
-      countriesAvailable: countries,
+      countriesAvailable,
       snapshots
     };
 
@@ -422,6 +457,7 @@ async function main(): Promise<void> {
 
     console.log("");
     console.log("Chart collection finished.");
+    console.log("Global chart collected.");
     console.log(`Successful countries: ${successful}`);
     console.log(`Unavailable countries: ${unavailable}`);
     console.log(`Failed countries: ${failed}`);

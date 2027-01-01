@@ -1,7 +1,11 @@
 {
   "artistId": "2qanRMyA5bNuTvz1dK45OP",
-  "updatedAt": "2027-01-01T01:19:00.403Z",
+  "updatedAt": "2027-01-01T01:58:00.072Z",
   "countriesAvailable": [
+    {
+      "code": "GLOBAL",
+      "readableName": "Global"
+    },
     {
       "code": "AR",
       "readableName": "Argentina"
@@ -1475,6 +1479,33 @@
           "code": "VN",
           "status": "success",
           "tracks": []
+        },
+        "GLOBAL": {
+          "country": "Global",
+          "code": "GLOBAL",
+          "status": "success",
+          "tracks": [
+            {
+              "id": "6U9VpmP3dEinuezxCJ2Zg9",
+              "name": "Ain't In LA",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 9,
+              "previousRank": 9,
+              "peakRank": 2,
+              "appearances": 155,
+              "streams": 2899246
+            },
+            {
+              "id": "70cHKK8bHAfJrOGVnfRG9J",
+              "name": "Nicole Kidman",
+              "artwork": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
+              "rank": 13,
+              "previousRank": 15,
+              "peakRank": 2,
+              "appearances": 118,
+              "streams": 2562721
+            }
+          ]
         }
       }
     }
