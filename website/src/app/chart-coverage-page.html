@@ -178,7 +178,11 @@
               (click)="selectCountry(country.code)"
             >
               <span class="country-name">
-                <span class="country-dot"></span>
+                <span
+                  class="country-dot"
+                  [ngClass]="'status-' + getCountryHistoryStatus(country)"
+                  [title]="getCountryHistoryLabel(country)"
+                ></span>
                 {{ country.country }}
                 <small>{{ getCountryTrackCount(country) }} track(s)</small>
               </span>

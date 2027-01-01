@@ -738,4 +738,15 @@
   .coverage-footer {
     flex-direction: column;
   }
+
+  /* Country chart history dots */
+
+.country-dot.status-new,
+.country-dot.status-returning {
+  background: #05ad1c;
+}
+
+.country-dot.status-same {
+  background: #929292;
+}
 }

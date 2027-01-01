@@ -63,6 +63,8 @@ interface CountryShape {
   trackCount: number;
 }
 
+type CountryHistoryStatus = 'new' | 'returning' | 'same';
+
 @Component({
   selector: 'app-chart-coverage-page',
   standalone: true,
@@ -287,6 +289,76 @@ export class ChartCoveragePage implements OnInit {
 
   getCountryTrackCount(country: CountryResult): number {
     return this.getVisibleTracks(country).length;
+  }
+
+  /**
+   * Determines the country's chart history status.
+   *
+   * NEW:
+   * No earlier successful snapshot in the saved history
+   * contained an ADÉLA track for this country.
+   *
+   * RE:
+   * The country charted previously, but its most recent
+   * successful snapshot before the selected date had no
+   * ADÉLA tracks.
+   *
+   * SAME:
+   * The most recent successful snapshot before the selected
+   * date also contained at least one ADÉLA track.
+   *
+   * Failed and unavailable snapshots are ignored.
+   */
+  getCountryHistoryStatus(
+    country: CountryResult
+  ): CountryHistoryStatus {
+    let hasChartedBefore = false;
+    let previousSuccessfulHadEntries: boolean | null = null;
+
+    for (const snapshot of this.snapshots) {
+      if (snapshot.date >= this.selectedDate) {
+        break;
+      }
+
+      const previousCountry = snapshot.countries?.[country.code];
+
+      // Failed or unavailable collections cannot establish absence.
+      if (!previousCountry || previousCountry.status !== 'success') {
+        continue;
+      }
+
+      const hadEntries = (previousCountry.tracks?.length ?? 0) > 0;
+
+      previousSuccessfulHadEntries = hadEntries;
+
+      if (hadEntries) {
+        hasChartedBefore = true;
+      }
+    }
+
+    if (previousSuccessfulHadEntries === true) {
+      return 'same';
+    }
+
+    if (hasChartedBefore) {
+      return 'returning';
+    }
+
+    return 'new';
+  }
+
+  getCountryHistoryLabel(country: CountryResult): string {
+    const status = this.getCountryHistoryStatus(country);
+
+    if (status === 'same') {
+      return '= — Charted in the previous successful snapshot';
+    }
+
+    if (status === 'returning') {
+      return 'RE — Returned after a previous absence';
+    }
+
+    return 'NEW — First appearance in saved chart history';
   }
 
   getRankColor(rank: number | null): string {
