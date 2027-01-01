@@ -207,36 +207,38 @@ export class ComparisonPage implements OnInit {
     return this.getPath(this.trackB);
   }
 
-  private getPath(track?: HistoricalTrack): string {
-    if (!track) {
-      return '';
+  
+private getPath(track?: HistoricalTrack): string {
+  if (!track) {
+    return '';
+  }
+
+  const dates = this.chartDates;
+
+  const values = new Map(
+    track.dailyStreams.map(day => [day.date, day.streams])
+  );
+
+  const points: string[] = [];
+
+  dates.forEach((date, index) => {
+    const streams = values.get(date);
+
+    if (streams === null || streams === undefined) {
+      return;
     }
 
-    const dates = this.chartDates;
-    const values = new Map(
-      track.dailyStreams.map(day => [day.date, day.streams])
-    );
+    const x = this.getX(index, dates.length);
+    const y = this.getY(streams);
 
-    let path = '';
-    let started = false;
+    points.push(`${x} ${y}`);
+  });
 
-    dates.forEach((date, index) => {
-      const streams = values.get(date);
+  return points
+    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point}`)
+    .join(' ');
+}
 
-      if (streams === null || streams === undefined) {
-        started = false;
-        return;
-      }
-
-      const x = this.getX(index, dates.length);
-      const y = this.getY(streams);
-
-      path += `${started ? ' L' : ' M'} ${x} ${y}`;
-      started = true;
-    });
-
-    return path.trim();
-  }
 
   private getX(index: number, count: number): number {
     if (count <= 1) {
