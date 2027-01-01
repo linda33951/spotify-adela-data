@@ -3,10 +3,17 @@
   "records": [
     {
       "date": "2026-12-31",
-      "monthlyListeners": 41370429,
+      "monthlyListeners": 41346294,
       "followers": 2224301,
       "monthlyListenersChange": null,
       "followersChange": null
+    },
+    {
+      "date": "2027-01-01",
+      "monthlyListeners": 41370429,
+      "followers": 2233507,
+      "monthlyListenersChange": 24135,
+      "followersChange": 9206
     }
   ]
 }

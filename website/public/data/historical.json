@@ -5,7 +5,7 @@
     "start": "2026-01-01",
     "end": "2026-12-31"
   },
-  "trackCount": 29,
+  "trackCount": 30,
   "daysPerTrack": 365,
   "tracks": [
     {
@@ -53135,7 +53135,12 @@
         }
       ],
       "allTimePeak": 187084
+    },
+    {
+      "trackId": "3y6bEMrr1mSIR10J8fiOVl",
+      "trackName": "Nasty Dirty Gross",
+      "dailyStreams": []
     }
   ],
-  "updatedAt": "2026-12-31T20:59:02.854Z"
+  "updatedAt": "2027-01-01T16:21:13.259Z"
 }
