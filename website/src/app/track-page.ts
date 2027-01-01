@@ -1,5 +1,11 @@
 
-import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -61,18 +67,18 @@ interface DisplayHistoryDay {
 }
 
 interface ChartPoint {
-  x: number;
-  y: number;
   date: string;
   streams: number;
+  x: number;
+  y: number;
 }
 
 interface ChartTick {
-  y: number;
   value: number;
+  y: number;
 }
 
-interface ChartDateLabel {
+interface ChartLabel {
   x: number;
   label: string;
 }
@@ -97,6 +103,7 @@ export class TrackPage implements OnInit, OnDestroy {
 
   historyDays: DisplayHistoryDay[] = [];
 
+  // Selected streaming-history chart range.
   chartRangeDays = 30;
 
   private routeSubscription?: Subscription;
@@ -131,6 +138,7 @@ export class TrackPage implements OnInit, OnDestroy {
     this.biggestDay = null;
     this.biggestDayLoading = true;
     this.historyDays = [];
+    this.chartRangeDays = 30;
 
     try {
       const response = await fetch(
@@ -145,7 +153,9 @@ export class TrackPage implements OnInit, OnDestroy {
 
       this.updatedAt = data.updatedAt || '';
 
-      const foundTrack = (data.tracks || []).find(item => item.id === id);
+      const foundTrack = (data.tracks || []).find(
+        item => item.id === id
+      );
 
       if (!foundTrack) {
         this.error = 'Track not found in the Spotify collection.';
@@ -197,7 +207,7 @@ export class TrackPage implements OnInit, OnDestroy {
       console.warn('Could not load biggest-day data:', err);
     }
 
-    // Check daily history too, in case it contains a higher peak.
+    // Also check historical data in case it contains a higher peak.
     try {
       const response = await fetch(
         new URL('data/historical.json', document.baseURI)
@@ -205,6 +215,7 @@ export class TrackPage implements OnInit, OnDestroy {
 
       if (response.ok) {
         const data: HistoricalData = await response.json();
+
         const historicalTrack = (data.tracks || []).find(
           item => item.trackId === id
         );
@@ -262,7 +273,7 @@ export class TrackPage implements OnInit, OnDestroy {
         )
         .sort((a, b) => b.date.localeCompare(a.date));
 
-      // Keep all recorded days so the chart can show up to 90 days.
+      // Keep all recorded days so the 60D and 90D charts can work.
       this.historyDays = validDays.map(day => {
         const previousDay = validDays.find(
           item => item.date === this.getPreviousDate(day.date)
@@ -290,79 +301,68 @@ export class TrackPage implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  // -----------------------------
-  // Chart controls and calculations
-  // -----------------------------
-
-  setChartRange(days: number): void {
-    this.chartRangeDays = days;
-  }
-
+  // Returns the selected number of days, ordered oldest to newest.
   get chartDays(): DisplayHistoryDay[] {
-    if (!this.historyDays.length) {
-      return [];
-    }
-
-    const latestDate = new Date(
-      `${this.historyDays[0].date}T12:00:00`
-    );
-
-    const cutoff = new Date(latestDate);
-    cutoff.setDate(cutoff.getDate() - this.chartRangeDays + 1);
-
-    const cutoffString = this.toDateString(cutoff);
-
     return this.historyDays
-      .filter(day => day.date >= cutoffString)
-      .slice()
+      .slice(0, this.chartRangeDays)
       .reverse();
   }
 
+  // Converts daily history into SVG chart coordinates.
   get chartPoints(): ChartPoint[] {
     const days = this.chartDays;
 
-    if (!days.length) {
+    if (days.length === 0) {
       return [];
     }
-
-    const values = days.map(day => day.streams);
-    const maxValue = Math.max(...values, 1);
-    const step = this.getChartStep(maxValue);
-    const chartMaximum = Math.ceil(maxValue / step) * step;
 
     const left = 65;
     const right = 895;
     const top = 22;
     const bottom = 238;
 
+    const maximum = Math.max(
+      1,
+      ...days.map(day => day.streams)
+    );
+
     return days.map((day, index) => {
       const x = days.length === 1
         ? (left + right) / 2
         : left + (index / (days.length - 1)) * (right - left);
 
-      const y = bottom - (day.streams / chartMaximum) * (bottom - top);
+      const y = bottom -
+        (day.streams / maximum) * (bottom - top);
 
       return {
-        x,
-        y,
         date: day.date,
-        streams: day.streams
+        streams: day.streams,
+        x,
+        y
       };
     });
   }
 
+  // SVG path for the main graph line.
   get chartLinePath(): string {
-    return this.chartPoints
+    const points = this.chartPoints;
+
+    if (points.length === 0) {
+      return '';
+    }
+
+    return points
       .map((point, index) =>
         `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
       )
       .join(' ');
   }
 
+  // SVG path for the shaded area underneath the graph.
   get chartAreaPath(): string {
     const points = this.chartPoints;
 
-    if (!points.length) {
+    if (points.length === 0) {
       return '';
     }
 
@@ -370,96 +370,95 @@ export class TrackPage implements OnInit, OnDestroy {
     const first = points[0];
     const last = points[points.length - 1];
 
-    return `${this.chartLinePath} L ${last.x} ${bottom} L ${first.x} ${bottom} Z`;
+    const line = points
+      .map((point, index) =>
+        `${index === 0 ? 'L' : 'L'} ${point.x} ${point.y}`
+      )
+      .join(' ');
+
+    return `M ${first.x} ${bottom} ${line} L ${last.x} ${bottom} Z`;
   }
 
+  // Five evenly spaced Y-axis values.
   get chartYTicks(): ChartTick[] {
-    const values = this.chartDays.map(day => day.streams);
-
-    if (!values.length) {
-      return [];
-    }
-
-    const maxValue = Math.max(...values, 1);
-    const step = this.getChartStep(maxValue);
-    const chartMaximum = Math.ceil(maxValue / step) * step;
-
-    const ticks: ChartTick[] = [];
-
-    for (let i = 0; i <= 4; i++) {
-      const value = (chartMaximum / 4) * i;
-
-      ticks.push({
-        value,
-        y: 238 - (i / 4) * 216
-      });
-    }
-
-    return ticks;
-  }
-
-  get chartXLabels(): ChartDateLabel[] {
     const points = this.chartPoints;
 
-    if (!points.length) {
+    if (points.length === 0) {
       return [];
     }
 
-    const count = Math.min(5, points.length);
-    const labels: ChartDateLabel[] = [];
-    const usedIndexes = new Set<number>();
-
-    for (let i = 0; i < count; i++) {
-      const index = count === 1
-        ? 0
-        : Math.round((i / (count - 1)) * (points.length - 1));
-
-      if (usedIndexes.has(index)) {
-        continue;
-      }
-
-      usedIndexes.add(index);
-
-      labels.push({
-        x: points[index].x,
-        label: this.formatAxisDate(points[index].date)
-      });
-    }
-
-    return labels;
-  }
-
-  private getChartStep(maxValue: number): number {
-    const rawStep = maxValue / 4;
-    const magnitude = Math.pow(
-      10,
-      Math.floor(Math.log10(rawStep || 1))
+    const maximum = Math.max(
+      1,
+      ...points.map(point => point.streams)
     );
 
-    const normalized = rawStep / magnitude;
+    const roughStep = maximum / 4;
+    const magnitude = Math.pow(
+      10,
+      Math.floor(Math.log10(roughStep || 1))
+    );
 
-    let niceStep = 1;
+    const step = Math.ceil(roughStep / magnitude) * magnitude;
 
-    if (normalized > 5) {
-      niceStep = 10;
-    } else if (normalized > 2) {
-      niceStep = 5;
-    } else if (normalized > 1) {
-      niceStep = 2;
-    }
+    const top = 22;
+    const bottom = 238;
 
-    return niceStep * magnitude;
+    return Array.from({ length: 5 }, (_, index) => {
+      const value = step * (4 - index);
+
+      return {
+        value,
+        y: bottom - (index / 4) * (bottom - top)
+      };
+    });
   }
 
-  private toDateString(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+  // Five date labels distributed across the X-axis.
+  get chartXLabels(): ChartLabel[] {
+    const points = this.chartPoints;
 
-    return `${year}-${month}-${day}`;
+    if (points.length === 0) {
+      return [];
+    }
+
+    const positions = [0, 0.25, 0.5, 0.75, 1];
+
+    const selected = positions.map(position => {
+      const index = Math.round(
+        position * (points.length - 1)
+      );
+
+      const point = points[index];
+
+      return {
+        x: point.x,
+        label: this.formatAxisDate(point.date)
+      };
+    });
+
+    // Remove duplicate labels when there are very few data points.
+    return selected.filter(
+      (item, index, array) =>
+        array.findIndex(
+          other => other.x === item.x
+        ) === index
+    );
+  }
+
+  setChartRange(days: number): void {
+    if (![7, 30, 60, 90].includes(days)) {
+      return;
+    }
+
+    this.chartRangeDays = days;
+    this.cdr.detectChanges();
   }
 
   formatAxisDate(value: string): string {
+    if (!value) {
+      return '';
+    }
+
     const date = new Date(`${value}T12:00:00`);
 
     if (isNaN(date.getTime())) {
@@ -491,7 +490,9 @@ export class TrackPage implements OnInit, OnDestroy {
   }
 
   formatNumber(value: number | null | undefined): string {
-    return new Intl.NumberFormat('en-US').format(Number(value) || 0);
+    return new Intl.NumberFormat('en-US').format(
+      Number(value) || 0
+    );
   }
 
   formatCompact(value: number | null | undefined): string {

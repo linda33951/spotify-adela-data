@@ -1,4 +1,3 @@
-
 <div class="track-page">
 
   <header class="track-topbar">
@@ -6,7 +5,7 @@
       <span>←</span>
       Back to overview
     </a>
-    <span class="topbar-label">ADÉLA SPOTIFY STATISTICS</span>
+    <span class="topbar-label">ADÉLA · SPOTIFY STATISTICS</span>
   </header>
 
   @if (loading) {
@@ -26,11 +25,12 @@
       <div class="breadcrumb">
         <a routerLink="/">Overview</a>
         <span>/</span>
-        <span>Tracks</span>
+        <a routerLink="/tracks">Tracks</a>
         <span>/</span>
         <strong>{{ track.name }}</strong>
       </div>
 
+      <!-- TRACK HERO -->
       <section class="track-hero">
 
         <div class="cover-wrapper">
@@ -89,16 +89,17 @@
             </a>
 
             <a
-  class="secondary-button"
-  [routerLink]="['/share-card', track.id]"
->
-  ✦ Create Share Card
-</a>
+              class="secondary-button share-button"
+              [routerLink]="['/share-card', track.id]"
+            >
+              ✦ Create Share Card
+            </a>
           </div>
 
         </div>
       </section>
 
+      <!-- MAIN STATISTICS -->
       <section class="track-stats">
 
         <article class="track-stat-card featured">
@@ -119,7 +120,7 @@
           <span class="stat-note">Spotify playcount</span>
         </article>
 
-        <article class="track-stat-card">
+        <article class="track-stat-card peak-card">
           <div class="stat-top">
             <span class="stat-label">ALL-TIME DAILY PEAK</span>
             <span class="stat-icon">↗</span>
@@ -145,33 +146,39 @@
 
       </section>
 
+      <!-- STREAMING HISTORY GRAPH -->
       <section class="history-panel">
 
         <div class="section-heading">
           <div>
-            <span class="eyebrow">TRACK PERFORMANCE</span>
+            <span class="eyebrow">THE NUMBERS BEHIND THE MUSIC</span>
             <h2>Streaming history</h2>
-            <p>Daily Spotify streams and day-over-day changes.</p>
+            <p>Daily Spotify streams over time.</p>
           </div>
-          <span class="coming-soon">DAILY DATA</span>
+
+          <span class="history-badge">
+            <span class="history-live-dot"></span>
+            DAILY DATA
+          </span>
         </div>
 
         @if (historyDays.length > 0) {
 
+          <!-- LATEST DAY SUMMARY -->
           <div class="history-summary">
 
             <div class="history-summary-card">
-              <span>LATEST RECORDED DAY</span>
+              <span class="summary-label">LATEST RECORDED DAY</span>
               <strong>{{ formatDayDate(historyDays[0].date) }}</strong>
             </div>
 
-            <div class="history-summary-card">
-              <span>DAILY STREAMS</span>
+            <div class="history-summary-card highlight-summary">
+              <span class="summary-label">DAILY STREAMS</span>
               <strong>{{ formatNumber(historyDays[0].streams) }}</strong>
             </div>
 
             <div class="history-summary-card">
-              <span>CHANGE VS PREVIOUS DAY</span>
+              <span class="summary-label">CHANGE VS PREVIOUS DAY</span>
               <strong [class]="percentClass(historyDays[0].changePercent)">
                 {{ formatPercent(historyDays[0].changePercent) }}
               </strong>
@@ -179,45 +186,169 @@
 
           </div>
 
-          <div class="history-table-wrapper">
-            <table class="history-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Daily streams</th>
-                  <th>Change</th>
-                </tr>
-              </thead>
+          <!-- CHART -->
+          <div class="history-chart">
 
-              <tbody>
-                @for (day of historyDays; track day.date) {
-                  <tr>
-                    <td>{{ formatDayDate(day.date) }}</td>
-                    <td>{{ formatNumber(day.streams) }}</td>
-                    <td>
-                      <span [class]="percentClass(day.changePercent)">
-                        {{ formatPercent(day.changePercent) }}
-                      </span>
-                    </td>
-                  </tr>
+            <div class="chart-toolbar">
+
+              <div class="chart-legend">
+                <span class="legend-line"></span>
+                <span>Daily streams</span>
+              </div>
+
+              <div class="chart-periods">
+                <button
+                  type="button"
+                  [class.active]="chartRangeDays === 7"
+                  [attr.aria-pressed]="chartRangeDays === 7"
+                  (click)="setChartRange(7)"
+                >
+                  7D
+                </button>
+
+                <button
+                  type="button"
+                  [class.active]="chartRangeDays === 30"
+                  [attr.aria-pressed]="chartRangeDays === 30"
+                  (click)="setChartRange(30)"
+                >
+                  30D
+                </button>
+
+                <button
+                  type="button"
+                  [class.active]="chartRangeDays === 60"
+                  [attr.aria-pressed]="chartRangeDays === 60"
+                  (click)="setChartRange(60)"
+                >
+                  60D
+                </button>
+
+                <button
+                  type="button"
+                  [class.active]="chartRangeDays === 90"
+                  [attr.aria-pressed]="chartRangeDays === 90"
+                  (click)="setChartRange(90)"
+                >
+                  90D
+                </button>
+              </div>
+
+            </div>
+
+            <div class="chart-scroll">
+              <svg
+                class="stream-chart"
+                viewBox="0 0 920 290"
+                role="img"
+                aria-label="Daily Spotify streaming history chart"
+                preserveAspectRatio="none"
+              >
+
+                <defs>
+                  <linearGradient
+                    id="streamAreaGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stop-color="#d78da9" stop-opacity="0.32" />
+                    <stop offset="100%" stop-color="#d78da9" stop-opacity="0.015" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Horizontal grid lines and Y-axis labels -->
+                @for (tick of chartYTicks; track tick.value) {
+                  <line
+                    class="chart-grid-line"
+                    x1="65"
+                    [attr.y1]="tick.y"
+                    x2="895"
+                    [attr.y2]="tick.y"
+                  />
+
+                  <text
+                    class="chart-axis-label"
+                    x="52"
+                    [attr.y]="tick.y + 4"
+                    text-anchor="end"
+                  >
+                    {{ formatAxisNumber(tick.value) }}
+                  </text>
                 }
-              </tbody>
-            </table>
+
+                <!-- Vertical grid lines and date labels -->
+                @for (label of chartXLabels; track label.x) {
+                  <line
+                    class="chart-vertical-grid"
+                    [attr.x1]="label.x"
+                    y1="22"
+                    [attr.x2]="label.x"
+                    y2="238"
+                  />
+
+                  <text
+                    class="chart-date-label"
+                    [attr.x]="label.x"
+                    y="267"
+                    text-anchor="middle"
+                  >
+                    {{ label.label }}
+                  </text>
+                }
+
+                <!-- Filled area below the graph -->
+                <path
+                  class="chart-area"
+                  [attr.d]="chartAreaPath"
+                />
+
+                <!-- Main graph line -->
+                <path
+                  class="chart-line"
+                  [attr.d]="chartLinePath"
+                />
+
+                <!-- Individual data points -->
+                @for (point of chartPoints; track point.date) {
+                  <circle
+                    class="chart-point"
+                    [attr.cx]="point.x"
+                    [attr.cy]="point.y"
+                    r="4"
+                  >
+                    <title>
+                      {{ formatDayDate(point.date) }}:
+                      {{ formatNumber(point.streams) }} streams
+                    </title>
+                  </circle>
+                }
+
+              </svg>
+            </div>
+
+            <div class="chart-bottom">
+              <span>STREAMING PERFORMANCE</span>
+              <span>{{ chartRangeDays }}-DAY VIEW</span>
+            </div>
+
           </div>
 
           <p class="history-footnote">
-            Showing the latest 30 recorded days. Percentage changes compare
-            daily streams with the previous calendar day.
+            Each point represents one recorded day. Hover over a point to see
+            its exact stream count and date. Percentage changes compare daily
+            streams with the previous calendar day.
           </p>
 
         } @else {
 
           <div class="history-empty">
             <div class="history-decoration">↗</div>
-            <h3>No daily history available yet.</h3>
+            <h3>Your streaming history starts here.</h3>
             <p>
-              Daily streaming records will appear here after the collection
-              system has recorded them.
+              Daily streaming records will appear in this chart after the
+              collection system has recorded them.
             </p>
           </div>
 
@@ -225,11 +356,12 @@
 
       </section>
 
+      <!-- TRACK INFORMATION -->
       <section class="metadata-panel">
 
         <div class="section-heading metadata-heading">
           <div>
-            <span class="eyebrow">DATA INFORMATION</span>
+            <span class="eyebrow">A LITTLE MORE ABOUT THIS TRACK</span>
             <h2>Track details</h2>
           </div>
         </div>
@@ -255,7 +387,7 @@
         <strong>ADÉLA SPOTIFY STATISTICS</strong>
         <span>
           Independent fan-made project · Twitter @SpotifyAdelka.
-          Not affiliated with Spotify
+          Not affiliated with Spotify.
         </span>
       </footer>
 
