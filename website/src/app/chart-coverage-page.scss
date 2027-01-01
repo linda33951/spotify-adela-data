@@ -537,6 +537,56 @@
   }
 }
 
+/* Chart movement badges */
+
+.ranking-position {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.rank-movement {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: 0;
+  flex-shrink: 0;
+}
+
+.ranking-position .movement-up {
+  color: #a9edc1;
+  background: #245b3d;
+}
+
+.ranking-position .movement-down {
+  color: #ffc0c8;
+  background: #71313e;
+}
+
+.ranking-position .movement-same {
+  color: #eeeeee;
+  background: #494949;
+}
+
+.ranking-position .movement-new {
+  color: #c9d9ff;
+  background: #344d79;
+  font-size: 10px;
+}
+
+.ranking-position .movement-unknown {
+  color: #c5b9bf;
+  background: #82747a;
+}
+
 .empty-state,
 .detail-empty,
 .loading-panel,
@@ -688,50 +738,4 @@
   .coverage-footer {
     flex-direction: column;
   }
-
-  .ranking-position {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.rank-movement {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 25px;
-  padding: 0 6px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: -0.2px;
-}
-
-.movement-up {
-  color: #a9edc1;
-  background: #245b3d;
-}
-
-.movement-down {
-  color: #ffc0c8;
-  background: #71313e;
-}
-
-.movement-same {
-  color: #e0e0e0;
-  background: #494949;
-}
-
-.movement-new {
-  color: #c9d9ff;
-  background: #344d79;
-  font-size: 9px;
-}
-
-.movement-unknown {
-  color: #c5b9bf;
-  background: #eee9e8;
-}
 }
