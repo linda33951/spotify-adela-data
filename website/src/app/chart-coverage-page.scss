@@ -654,29 +654,6 @@
   letter-spacing: 0.5px;
 }
 
-@media (max-width: 900px) {
-  .coverage-page {
-    padding: 22px 22px;
-  }
-
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .country-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-decoration {
-    width: 140px;
-    height: 125px;
-  }
-
-  .globe-symbol {
-    font-size: 65px;
-  }
-}
-
 @media (max-width: 600px) {
   .coverage-page {
     padding: 16px 13px;
@@ -738,15 +715,15 @@
   .coverage-footer {
     flex-direction: column;
   }
+}
 
-  /* Country chart history indicators */
+/* Country chart history indicators */
 
 .country-dot.status-new,
 .country-dot.status-returning {
-  background-color: #25d303 !important;
+  background-color: #19d400 !important;
 }
 
 .country-dot.status-same {
   background-color: #929292 !important;
-}
 }
